@@ -88,10 +88,6 @@ export default function Footer() {
           <p className="text-xs text-white/50">
             &copy; {year} Deniz Enmutlu. {t.footer.rights}
           </p>
-          <p className="text-xs text-white/50 flex items-center gap-1">
-            {t.footer.madeWith}
-            <Heart size={11} weight="fill" className="text-[#FFB8E0]" />
-          </p>
         </div>
       </div>
     </footer>
