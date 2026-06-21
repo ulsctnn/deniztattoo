@@ -1,26 +1,115 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --pink-lightest: #FFEDFA;
+  --pink-light: #FFB8E0;
+  --pink-accent: #EC7FA9;
+  --pink-dark: #BE5985;
+  --text-dark: #2B2B2B;
+  --text-muted: #6B5A64;
+  --bg-page: #FFEDFA;
+
+  --font-script: var(--font-cormorant);
+  --font-display: var(--font-bebas);
+  --font-body: var(--font-dm-sans);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-pink-lightest: var(--pink-lightest);
+  --color-pink-light: var(--pink-light);
+  --color-pink-accent: var(--pink-accent);
+  --color-pink-dark: var(--pink-dark);
+  --color-text-dark: var(--text-dark);
+  --color-text-muted: var(--text-muted);
+  --font-sans: var(--font-dm-sans);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--pink-lightest);
+  color: var(--text-dark);
+  font-family: var(--font-body), 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Script font utility */
+.font-script {
+  font-family: var(--font-script), 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+
+.font-display {
+  font-family: var(--font-display), 'Bebas Neue', sans-serif;
+  letter-spacing: 0.02em;
+}
+
+/* Polaroid card effect */
+.polaroid {
+  background: #fff;
+  padding: 12px 12px 36px;
+  box-shadow: 0 4px 24px rgba(190, 89, 133, 0.12), 0 1px 4px rgba(0,0,0,0.08);
+}
+
+/* Grain overlay */
+.grain-overlay::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.35;
+}
+
+/* Subtle paper texture background */
+.paper-texture {
+  background-image:
+    radial-gradient(circle at 20% 80%, rgba(255, 184, 224, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(236, 127, 169, 0.1) 0%, transparent 50%);
+}
+
+/* Form input focus */
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--pink-accent);
+  outline-offset: 2px;
+}
+
+/* Smooth transitions */
+a,
+button {
+  transition: color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--pink-lightest);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--pink-light);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--pink-accent);
+}
+
+/* Selection */
+::selection {
+  background: var(--pink-light);
+  color: var(--pink-dark);
 }
