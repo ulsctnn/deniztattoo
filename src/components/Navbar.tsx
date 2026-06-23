@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { List, X } from '@phosphor-icons/react';
@@ -52,17 +53,15 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 lg:h-[72px]">
             {/* Logo */}
-            <Link
-              href="/"
-              className="flex flex-col leading-none group"
-              aria-label="Deniz Enmutlu Ana Sayfa"
-            >
-              <span className="font-script text-2xl text-[#BE5985] leading-tight group-hover:text-[#EC7FA9] transition-colors">
-                Deniz
-              </span>
-              <span className="font-display text-sm tracking-[0.25em] text-[#2B2B2B] uppercase">
-                Enmutlu
-              </span>
+            <Link href="/" aria-label="Deniz Enmutlu Ana Sayfa">
+              <Image
+                src="/logodeno.png"
+                alt="Deniz Enmutlu"
+                width={120}
+                height={48}
+                className="h-10 w-auto object-contain"
+                priority
+              />
             </Link>
 
             {/* Desktop nav */}

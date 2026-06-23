@@ -31,11 +31,16 @@ export const metadata: Metadata = {
   title: 'Deniz Enmutlu | Fine Line & Illustrative Tattoo',
   description: 'Fine line ve illüstratif dövme sanatçısı. Antalya ve Hollanda merkezli. Fine line and illustrative tattoo artist based in Antalya and the Netherlands.',
   keywords: ['tattoo', 'fine line', 'illustrative', 'antalya', 'tattoo artist', 'dövme', 'dövme sanatçısı'],
+  icons: {
+    icon: '/logodeno.png',
+    apple: '/logodeno.png',
+  },
   openGraph: {
     title: 'Deniz Enmutlu | Fine Line & Illustrative Tattoo',
     description: 'Fine line ve illüstratif dövme sanatçısı - Antalya & Hollanda',
     siteName: 'Deniz Enmutlu Tattoo',
     locale: 'tr_TR',
+    images: [{ url: '/logodeno.png' }],
   },
 };
 

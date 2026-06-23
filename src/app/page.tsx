@@ -8,7 +8,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import BookingBanner from '@/components/BookingBanner';
 import ContactForm from '@/components/ContactForm';
 import { MeshGradient } from '@paper-design/shaders-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 const FEATURED_WORKS = [
   {
@@ -62,37 +62,25 @@ export default function HomePage() {
   const { t } = useLanguage();
   const [mounted, setMounted] = useState(false);
   const [dims, setDims] = useState({ width: 1920, height: 1080 });
+  const portfolioRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setMounted(true);
-    const update = () => setDims({ width: window.innerWidth, height: window.innerHeight });
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
+    const measure = () => {
+      const section = portfolioRef.current;
+      if (!section) return;
+      setDims({ width: section.offsetWidth, height: section.scrollHeight });
+    };
+    // Layout settle sonrası ölç
+    const t = setTimeout(measure, 100);
+    window.addEventListener('resize', measure);
+    return () => { clearTimeout(t); window.removeEventListener('resize', measure); };
   }, []);
 
   return (
     <>
       {/* HERO */}
       <section className="relative min-h-[100dvh] flex flex-col pt-16 overflow-hidden">
-        {/* Shader background */}
-        <div className="absolute inset-0 -z-10">
-          {mounted && (
-            <>
-              <MeshGradient
-                width={dims.width}
-                height={dims.height}
-                colors={HERO_SHADER_COLORS}
-                distortion={0.6}
-                swirl={0.5}
-                speed={0.35}
-                grainMixer={0}
-                grainOverlay={0}
-              />
-              <div className="absolute inset-0 bg-white/30 pointer-events-none" />
-            </>
-          )}
-        </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex items-center w-full">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center w-full py-12 lg:py-0">
             {/* Left: text */}
@@ -236,7 +224,26 @@ export default function HomePage() {
       <BookingBanner />
 
       {/* FEATURED WORK */}
-      <section className="py-20 lg:py-28">
+      <section ref={portfolioRef} className="relative py-20 lg:py-28 overflow-hidden">
+        {/* Shader background */}
+        <div className="absolute inset-0 -z-10 overflow-hidden">
+          {mounted && (
+            <>
+              <MeshGradient
+                width={dims.width}
+                height={dims.height}
+                colors={HERO_SHADER_COLORS}
+                distortion={0.6}
+                swirl={0.5}
+                speed={0.35}
+                grainMixer={0}
+                grainOverlay={0}
+                style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', display: 'block' }}
+              />
+              <div className="absolute inset-0 bg-white/35 pointer-events-none" />
+            </>
+          )}
+        </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-12">
@@ -290,24 +297,31 @@ export default function HomePage() {
                     : ''
                 }`}
               >
-                <div
-                  className={`relative w-full ${
-                    work.size === 'tall'
-                      ? 'aspect-[2/3]'
-                      : work.size === 'wide'
-                      ? 'aspect-[16/7]'
-                      : 'aspect-square'
-                  }`}
-                >
-                  <Image
-                    src={work.src}
-                    alt={work.alt}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    sizes="(max-width: 768px) 50vw, 33vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#BE5985]/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                </div>
+                {work.size === 'tall' ? (
+                  // Tall items: grid row-span height'ı dolduruyor, kendi aspect-ratio'su yok
+                  <div className="absolute inset-0">
+                    <Image
+                      src={work.src}
+                      alt={work.alt}
+                      fill
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      sizes="(max-width: 768px) 50vw, 33vw"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#BE5985]/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  </div>
+                ) : (
+                  // Square/wide items: kendi aspect-ratio'suyla row height'ı belirliyor
+                  <div className={`relative w-full ${work.size === 'wide' ? 'aspect-[16/7]' : 'aspect-square'}`}>
+                    <Image
+                      src={work.src}
+                      alt={work.alt}
+                      fill
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      sizes="(max-width: 768px) 50vw, 33vw"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#BE5985]/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  </div>
+                )}
               </motion.div>
             ))}
           </div>

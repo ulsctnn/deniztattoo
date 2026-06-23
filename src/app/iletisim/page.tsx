@@ -1,14 +1,64 @@
 'use client';
 
+import { useRef, useEffect, useCallback, useState } from 'react';
 import { motion } from 'framer-motion';
 import { InstagramLogo, WhatsappLogo, MapPin, Phone } from '@phosphor-icons/react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import ContactForm from '@/components/ContactForm';
 import MapEmbed from '@/components/MapEmbed';
 import BookingBanner from '@/components/BookingBanner';
+import { MeshGradient } from '@paper-design/shaders-react';
+
+const SHADER_COLORS = [
+  "#FFEDFA",
+  "#FFB8E0",
+  "#F4AECE",
+  "#EC7FA9",
+  "#BE5985",
+  "#FFD5F0",
+];
 
 export default function IletisimPage() {
   const { t } = useLanguage();
+  const [mounted, setMounted] = useState(false);
+  const [headerDims, setHeaderDims] = useState({ width: 1920, height: 400 });
+  const headerRef = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const applyCrop = useCallback(() => {
+    const v = videoRef.current;
+    const s = sectionRef.current;
+    if (!v || !s || !v.videoWidth) return;
+    const renderedH = s.offsetWidth * (v.videoHeight / v.videoWidth);
+    s.style.height = `${renderedH * 0.6}px`;
+  }, []);
+
+  useEffect(() => {
+    setMounted(true);
+    const measure = () => {
+      const h = headerRef.current;
+      if (h) setHeaderDims({ width: h.offsetWidth, height: h.scrollHeight });
+    };
+    const timer = setTimeout(measure, 100);
+    window.addEventListener('resize', measure);
+    return () => { clearTimeout(timer); window.removeEventListener('resize', measure); };
+  }, []);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (v) {
+      if (v.readyState >= 1) applyCrop();
+      v.addEventListener('loadedmetadata', applyCrop);
+      v.addEventListener('loadeddata', applyCrop);
+    }
+    const ro = new ResizeObserver(applyCrop);
+    if (sectionRef.current) ro.observe(sectionRef.current);
+    return () => {
+      v?.removeEventListener('loadedmetadata', applyCrop);
+      v?.removeEventListener('loadeddata', applyCrop);
+      ro.disconnect();
+    };
+  }, [applyCrop]);
 
   const contactItems = [
     {
@@ -44,8 +94,24 @@ export default function IletisimPage() {
   return (
     <>
       {/* HEADER */}
-      <section className="pt-28 pb-12 lg:pt-36 lg:pb-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section ref={headerRef} className="relative pt-28 pb-12 lg:pt-36 lg:pb-16 overflow-hidden">
+        {mounted && (
+          <>
+            <MeshGradient
+              width={headerDims.width}
+              height={headerDims.height}
+              colors={SHADER_COLORS}
+              distortion={0.6}
+              swirl={0.5}
+              speed={0.35}
+              grainMixer={0}
+              grainOverlay={0}
+              style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', display: 'block' }}
+            />
+            <div className="absolute inset-0 bg-white/35 pointer-events-none" />
+          </>
+        )}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -76,83 +142,79 @@ export default function IletisimPage() {
       {/* BOOKING BANNER */}
       <BookingBanner />
 
-      {/* MAIN CONTENT */}
-      <section className="py-16 lg:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
-            {/* Left: form */}
+      {/* MAIN CONTENT — video background, 10% top+bottom crop */}
+      <section ref={sectionRef} className="relative overflow-hidden">
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="w-full block"
+          style={{ transform: 'translateY(-20%)' }}
+          src="/contact.mp4"
+        />
+
+        {/* sağ yarıda içerik */}
+        <div className="absolute inset-0 z-10 flex items-center justify-end pr-8 lg:pr-16 xl:pr-24">
+          <div className="w-full max-w-md space-y-4">
+            {/* Contact info */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.15 }}
-              className="bg-white/80 rounded-2xl p-6 sm:p-8 border border-[#FFB8E0]/60 shadow-sm shadow-[#EC7FA9]/5"
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="grid grid-cols-2 gap-3"
             >
-              <h2 className="font-display text-xl tracking-wider text-[#2B2B2B] mb-6">
-                {t.contact.submit.toUpperCase()}
-              </h2>
-              <ContactForm />
+              {contactItems.map(({ icon: Icon, label, value, href, external }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                  className="flex items-start gap-3 p-3 bg-white/80 rounded-xl border border-[#FFB8E0]/60 hover:border-[#EC7FA9]/60 transition-colors group"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-[#FFB8E0]/40 flex items-center justify-center shrink-0 group-hover:bg-[#EC7FA9]/20 transition-colors">
+                    <Icon size={16} weight="fill" className="text-[#BE5985]" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs text-[#6B5A64] mb-0.5">{label}</p>
+                    <p className="text-xs font-medium text-[#2B2B2B] group-hover:text-[#EC7FA9] transition-colors truncate">
+                      {value}
+                    </p>
+                  </div>
+                </a>
+              ))}
             </motion.div>
 
-            {/* Right: info + map */}
-            <div className="space-y-8">
-              {/* Contact info */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                className="grid grid-cols-1 sm:grid-cols-2 gap-4"
-              >
-                {contactItems.map(({ icon: Icon, label, value, href, external }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target={external ? '_blank' : undefined}
-                    rel={external ? 'noopener noreferrer' : undefined}
-                    className="flex items-start gap-3 p-4 bg-white/80 rounded-xl border border-[#FFB8E0]/60 hover:border-[#EC7FA9]/60 transition-colors group"
-                  >
-                    <div className="w-9 h-9 rounded-lg bg-[#FFB8E0]/40 flex items-center justify-center shrink-0 group-hover:bg-[#EC7FA9]/20 transition-colors">
-                      <Icon size={18} weight="fill" className="text-[#BE5985]" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs text-[#6B5A64] mb-0.5">{label}</p>
-                      <p className="text-sm font-medium text-[#2B2B2B] group-hover:text-[#EC7FA9] transition-colors truncate">
-                        {value}
-                      </p>
-                    </div>
-                  </a>
-                ))}
-              </motion.div>
+            {/* Map */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+            >
+              <p className="text-xs tracking-[0.15em] uppercase text-[#BE5985] font-medium mb-2">
+                {t.contact.studio}
+              </p>
+              <MapEmbed />
+              <p className="text-xs text-[#6B5A64] mt-1">{t.contact.address}</p>
+            </motion.div>
 
-              {/* Map */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
+            {/* WhatsApp CTA */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+            >
+              <a
+                href="https://wa.me/905533659319"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 w-full bg-[#25D366] text-white font-medium py-3 rounded-full hover:bg-[#20BA5A] transition-colors text-sm"
               >
-                <p className="text-xs tracking-[0.15em] uppercase text-[#BE5985] font-medium mb-3">
-                  {t.contact.studio}
-                </p>
-                <MapEmbed />
-                <p className="text-xs text-[#6B5A64] mt-2">{t.contact.address}</p>
-              </motion.div>
-
-              {/* Direct WhatsApp CTA */}
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.4 }}
-              >
-                <a
-                  href="https://wa.me/905533659319"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 w-full bg-[#25D366] text-white font-medium py-4 rounded-full hover:bg-[#20BA5A] transition-colors text-sm"
-                >
-                  <WhatsappLogo size={20} weight="fill" />
-                  WhatsApp ile Yaz
-                </a>
-              </motion.div>
-            </div>
+                <WhatsappLogo size={18} weight="fill" />
+                WhatsApp ile Yaz
+              </a>
+            </motion.div>
           </div>
         </div>
       </section>
