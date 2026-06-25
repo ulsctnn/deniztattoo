@@ -10,7 +10,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-[#BE5985] text-white mt-0">
+    <footer className="bg-[#FFB8E0] text-[#2B2B2B] mt-0">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-16">
           {/* Brand */}
@@ -24,14 +24,14 @@ export default function Footer() {
                 className="h-16 w-auto object-contain"
               />
             </div>
-            <p className="text-sm text-white/70 max-w-[26ch] leading-relaxed">
+            <p className="text-sm text-[#2B2B2B]/70 max-w-[26ch] leading-relaxed">
               {t.footer.tagline}
             </p>
           </div>
 
           {/* Links */}
           <div>
-            <p className="text-xs tracking-[0.2em] uppercase text-white/50 mb-4">
+            <p className="text-xs tracking-[0.2em] uppercase text-[#2B2B2B]/50 mb-4">
               Navigasyon
             </p>
             <nav className="space-y-3">
@@ -44,7 +44,7 @@ export default function Footer() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="block text-sm text-white/80 hover:text-white transition-colors"
+                  className="block text-sm text-[#2B2B2B]/80 hover:text-[#2B2B2B] transition-colors"
                 >
                   {link.label}
                 </Link>
@@ -54,7 +54,7 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <p className="text-xs tracking-[0.2em] uppercase text-white/50 mb-4">
+            <p className="text-xs tracking-[0.2em] uppercase text-[#2B2B2B]/50 mb-4">
               {t.nav.contact}
             </p>
             <div className="space-y-3">
@@ -62,7 +62,7 @@ export default function Footer() {
                 href="https://wa.me/905533659319"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm text-white/80 hover:text-white transition-colors"
+                className="flex items-center gap-2 text-sm text-[#2B2B2B]/80 hover:text-[#2B2B2B] transition-colors"
               >
                 <WhatsappLogo size={16} weight="fill" />
                 +90 553 365 9319
@@ -71,7 +71,7 @@ export default function Footer() {
                 href="https://www.instagram.com/enmutludeniz.ink/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm text-white/80 hover:text-white transition-colors"
+                className="flex items-center gap-2 text-sm text-[#2B2B2B]/80 hover:text-[#2B2B2B] transition-colors"
               >
                 <InstagramLogo size={16} weight="fill" />
                 @enmutludeniz.ink
@@ -86,8 +86,8 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-white/20 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-white/50">
+        <div className="border-t border-[#2B2B2B]/20 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p className="text-xs text-[#2B2B2B]/50">
             &copy; {year} Deniz Enmutlu. {t.footer.rights}
           </p>
         </div>
