@@ -4,60 +4,72 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PaperPlaneTilt, CheckCircle } from '@phosphor-icons/react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import DateWheelPicker, { WheelDate } from './DateWheelPicker';
 
 interface FormState {
   name: string;
   contact: string;
   idea: string;
-  date: string;
+  country: string;
+}
+
+const COUNTRIES = [
+  { value: 'TR', label: '🇹🇷 Türkiye' },
+  { value: 'NL', label: '🇳🇱 Hollanda' },
+  { value: 'DE', label: '🇩🇪 Almanya' },
+  { value: 'BE', label: '🇧🇪 Belçika' },
+  { value: 'GB', label: '🇬🇧 İngiltere' },
+  { value: 'OTHER', label: '🌍 Diğer' },
+];
+
+const TR_MONTHS = [
+  'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+  'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
+];
+
+function todayDate(): WheelDate {
+  const d = new Date();
+  return { day: d.getDate(), month: d.getMonth() + 1, year: d.getFullYear() };
 }
 
 export default function ContactForm() {
   const { t } = useLanguage();
-  const [form, setForm] = useState<FormState>({
-    name: '',
-    contact: '',
-    idea: '',
-    date: '',
-  });
+  const [form, setForm] = useState<FormState>({ name: '', contact: '', idea: '', country: '' });
+  const [date, setDate] = useState<WheelDate>(todayDate());
+  const [showPicker, setShowPicker] = useState(false);
   const [sent, setSent] = useState(false);
   const [errors, setErrors] = useState<Partial<FormState>>({});
 
   const validate = () => {
-    const newErrors: Partial<FormState> = {};
-    if (!form.name.trim()) newErrors.name = 'Gerekli';
-    if (!form.idea.trim()) newErrors.idea = 'Gerekli';
-    return newErrors;
+    const e: Partial<FormState> = {};
+    if (!form.name.trim()) e.name = 'Gerekli';
+    if (!form.idea.trim()) e.idea = 'Gerekli';
+    return e;
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const errs = validate();
-    if (Object.keys(errs).length > 0) {
-      setErrors(errs);
-      return;
-    }
+    if (Object.keys(errs).length > 0) { setErrors(errs); return; }
+
+    const countryLabel = COUNTRIES.find((c) => c.value === form.country)?.label ?? '';
+    const dateStr = `${date.day} ${TR_MONTHS[date.month - 1]} ${date.year}`;
 
     const message = [
-      `Merhaba Deniz! 🌸`,
-      ``,
+      'Merhaba Deniz! 🌸',
+      '',
       `Ad: ${form.name}`,
       form.contact ? `İletişim: ${form.contact}` : '',
-      ``,
-      `Dövme fikrim:`,
+      countryLabel ? `Ülke: ${countryLabel}` : '',
+      `Tercih ettiğim tarih: ${dateStr}`,
+      '',
+      'Dövme fikrim:',
       form.idea,
-      form.date ? `\nTercih ettiğim tarih/konum: ${form.date}` : '',
-    ]
-      .filter((line) => line !== undefined)
-      .join('\n');
+    ].filter(Boolean).join('\n');
 
-    const encoded = encodeURIComponent(message);
-    const url = `https://wa.me/905533659319?text=${encoded}`;
-
+    const url = `https://wa.me/905533659319?text=${encodeURIComponent(message)}`;
     setSent(true);
-    setTimeout(() => {
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }, 600);
+    setTimeout(() => window.open(url, '_blank', 'noopener,noreferrer'), 600);
   };
 
   const inputBase =
@@ -74,78 +86,80 @@ export default function ContactForm() {
             className="flex flex-col items-center justify-center text-center py-12 gap-4"
           >
             <CheckCircle size={48} weight="fill" className="text-[#EC7FA9]" />
-            <h3 className="font-script text-3xl text-[#BE5985]">
-              {t.contact.successTitle}
-            </h3>
+            <h3 className="font-script text-3xl text-[#BE5985]">{t.contact.successTitle}</h3>
             <p className="text-[#6B5A64] text-sm">{t.contact.successText}</p>
           </motion.div>
         ) : (
-          <motion.form
-            key="form"
-            onSubmit={handleSubmit}
-            className="space-y-4"
-            noValidate
-          >
+          <motion.form key="form" onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div>
               <input
                 type="text"
                 value={form.name}
-                onChange={(e) => {
-                  setForm((f) => ({ ...f, name: e.target.value }));
-                  setErrors((er) => ({ ...er, name: undefined }));
-                }}
+                onChange={(e) => { setForm((f) => ({ ...f, name: e.target.value })); setErrors((er) => ({ ...er, name: undefined })); }}
                 placeholder={t.contact.namePlaceholder}
                 className={`${inputBase} ${errors.name ? 'border-red-400' : 'border-[#FFB8E0]'}`}
-                aria-label={t.contact.namePlaceholder}
-                aria-invalid={!!errors.name}
               />
-              {errors.name && (
-                <p className="text-red-500 text-xs mt-1 ml-1">{errors.name}</p>
-              )}
+              {errors.name && <p className="text-red-500 text-xs mt-1 ml-1">{errors.name}</p>}
             </div>
 
             <div>
               <input
                 type="text"
                 value={form.contact}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, contact: e.target.value }))
-                }
+                onChange={(e) => setForm((f) => ({ ...f, contact: e.target.value }))}
                 placeholder={t.contact.emailPlaceholder}
                 className={`${inputBase} border-[#FFB8E0]`}
-                aria-label={t.contact.emailPlaceholder}
               />
+            </div>
+
+            <div>
+              <select
+                value={form.country}
+                onChange={(e) => setForm((f) => ({ ...f, country: e.target.value }))}
+                className={`${inputBase} border-[#FFB8E0] appearance-none cursor-pointer`}
+              >
+                <option value="" disabled>🌍 Ülke seç</option>
+                {COUNTRIES.map((c) => (
+                  <option key={c.value} value={c.value}>{c.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowPicker((v) => !v)}
+                className={`${inputBase} border-[#FFB8E0] text-left flex items-center justify-between`}
+              >
+                <span className={date ? 'text-[#2B2B2B]' : 'text-[#6B5A64]/60'}>
+                  📅 {`${date.day} ${TR_MONTHS[date.month - 1]} ${date.year}`}
+                </span>
+                <span className="text-[#6B5A64]/50 text-xs">{showPicker ? '▲' : '▼'}</span>
+              </button>
+              <AnimatePresence>
+                {showPicker && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden mt-2"
+                  >
+                    <DateWheelPicker value={date} onChange={setDate} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <div>
               <textarea
                 value={form.idea}
-                onChange={(e) => {
-                  setForm((f) => ({ ...f, idea: e.target.value }));
-                  setErrors((er) => ({ ...er, idea: undefined }));
-                }}
+                onChange={(e) => { setForm((f) => ({ ...f, idea: e.target.value })); setErrors((er) => ({ ...er, idea: undefined })); }}
                 placeholder={t.contact.ideaPlaceholder}
-                rows={4}
+                rows={3}
                 className={`${inputBase} resize-none ${errors.idea ? 'border-red-400' : 'border-[#FFB8E0]'}`}
-                aria-label={t.contact.ideaPlaceholder}
-                aria-invalid={!!errors.idea}
               />
-              {errors.idea && (
-                <p className="text-red-500 text-xs mt-1 ml-1">{errors.idea}</p>
-              )}
-            </div>
-
-            <div>
-              <input
-                type="text"
-                value={form.date}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, date: e.target.value }))
-                }
-                placeholder={t.contact.datePlaceholder}
-                className={`${inputBase} border-[#FFB8E0]`}
-                aria-label={t.contact.datePlaceholder}
-              />
+              {errors.idea && <p className="text-red-500 text-xs mt-1 ml-1">{errors.idea}</p>}
             </div>
 
             <button

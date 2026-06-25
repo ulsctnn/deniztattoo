@@ -43,6 +43,7 @@ export default function HomePage() {
   });
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     setMounted(true);
     const measure = () => {
       setDims({ width: window.innerWidth, height: window.innerHeight });
@@ -224,17 +225,17 @@ export default function HomePage() {
       </section>
 
       {/* CONTACT SECTION */}
-      <section className="py-20 lg:py-28 bg-white/60 backdrop-blur-sm">
+      <section className="py-6 lg:py-10 bg-white/60 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
             {/* Left: copy */}
-            <div>
+            <div className="pt-4">
               <motion.h2
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6 }}
-                className="font-script text-[clamp(2.5rem,6vw,4rem)] text-[#BE5985] leading-tight mb-4 pb-1"
+                className="font-script text-[clamp(2.5rem,6vw,4rem)] text-[#BE5985] leading-tight mb-6 pb-1"
               >
                 {t.contact.title}
               </motion.h2>
@@ -243,7 +244,7 @@ export default function HomePage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.1 }}
-                className="text-[#6B5A64] text-base leading-relaxed max-w-[36ch] mb-8"
+                className="text-[#6B5A64] text-base leading-relaxed max-w-[36ch] mb-20"
               >
                 {t.contact.subtitle}
               </motion.p>

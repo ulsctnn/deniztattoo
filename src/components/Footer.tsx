@@ -11,8 +11,8 @@ export default function Footer() {
 
   return (
     <footer className="bg-[#FFB8E0] text-[#2B2B2B] mt-0">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-10">
           {/* Brand */}
           <div className="space-y-4">
             <div>
@@ -76,17 +76,22 @@ export default function Footer() {
                 <InstagramLogo size={16} weight="fill" />
                 @enmutludeniz.ink
               </a>
-              <p className="text-sm text-[#2B2B2B]/70">
-                Veys Art Tattoo Studio
-                <br />
-                Antalya, Turkiye
-              </p>
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3191.7635863853266!2d30.629778875648704!3d36.8720772722267!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14c3915fe20701c3%3A0x390381da06825746!2sVeys%20Art%20Tattoo%20Studio!5e0!3m2!1str!2str!4v1782388901149!5m2!1str!2str"
+                width="100%"
+                height="160"
+                style={{ border: 0, borderRadius: '12px' }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                title="Veys Art Tattoo Studio"
+              />
             </div>
           </div>
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-[#2B2B2B]/20 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="border-t border-[#2B2B2B]/20 mt-4 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-[#2B2B2B]/50">
             &copy; {year} Deniz Enmutlu. {t.footer.rights}
           </p>
