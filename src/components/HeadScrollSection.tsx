@@ -25,7 +25,7 @@ const RIGHT_CARDS = [
 
 export default function HeadScrollSection() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [currentFrame, setCurrentFrame] = useState(0);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   // One-way visibility: once shown, never hide again
   const [bubble1, setBubble1] = useState(false);
@@ -34,7 +34,7 @@ export default function HeadScrollSection() {
   const [rightShown, setRightShown] = useState(false);
   const leftShown = bubble1;
 
-  // Preload all frames
+  // Preload all frames into browser cache
   useEffect(() => {
     frames.forEach((src) => {
       const img = new Image();
@@ -49,7 +49,8 @@ export default function HeadScrollSection() {
 
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
     const idx = Math.min(Math.floor(v * FRAME_COUNT), FRAME_COUNT - 1);
-    setCurrentFrame(idx);
+    // Direct DOM update — no React re-render on every scroll tick
+    if (imgRef.current) imgRef.current.src = frames[idx];
     if (v >= 0.22) setBubble1(true);
     if (v >= 0.32) setBubble2(true);
     if (v >= 0.42) setBubble3(true);
@@ -109,24 +110,19 @@ export default function HeadScrollSection() {
           </div>
         </div>
 
-        {/* Head frames */}
+        {/* Head frames — single img, src swapped directly via ref */}
         <motion.div
           style={{ scale: videoScale }}
           className="relative flex items-center justify-center z-0"
         >
-          {frames.map((src, i) => (
-            <img
-              key={src}
-              src={src}
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-auto h-[60vh] sm:h-[70vh] lg:h-[80vh] object-contain select-none"
-              style={{
-                opacity: i === currentFrame ? 1 : 0,
-                pointerEvents: 'none',
-              }}
-            />
-          ))}
+          <img
+            ref={imgRef}
+            src={frames[0]}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-auto h-[60vh] sm:h-[70vh] lg:h-[80vh] object-contain select-none"
+            style={{ pointerEvents: 'none' }}
+          />
           <div className="h-[60vh] sm:h-[70vh] lg:h-[80vh] aspect-[3/4]" />
         </motion.div>
 
