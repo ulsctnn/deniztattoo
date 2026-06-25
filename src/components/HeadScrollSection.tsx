@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 import { useScroll, useTransform, motion, useMotionValueEvent } from 'framer-motion';
 import Link from 'next/link';
 
@@ -25,21 +25,52 @@ const RIGHT_CARDS = [
 
 export default function HeadScrollSection() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
+  const bitmapsRef = useRef<(ImageBitmap | null)[]>(Array(FRAME_COUNT).fill(null));
 
-  // One-way visibility: once shown, never hide again
   const [bubble1, setBubble1] = useState(false);
   const [bubble2, setBubble2] = useState(false);
   const [bubble3, setBubble3] = useState(false);
   const [rightShown, setRightShown] = useState(false);
   const leftShown = bubble1;
 
-  // Preload all frames into browser cache
+  // Cache 2d context once
   useEffect(() => {
-    frames.forEach((src) => {
-      const img = new Image();
-      img.src = src;
+    if (canvasRef.current) {
+      ctxRef.current = canvasRef.current.getContext('2d');
+    }
+  }, []);
+
+  // Pre-decode all frames into ImageBitmap — zero decode cost at draw time
+  useEffect(() => {
+    frames.forEach(async (src, i) => {
+      try {
+        const res = await fetch(src);
+        const blob = await res.blob();
+        const bmp = await createImageBitmap(blob);
+        bitmapsRef.current[i] = bmp;
+        if (i === 0) {
+          const canvas = canvasRef.current;
+          const ctx = ctxRef.current;
+          if (canvas && ctx) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+          }
+        }
+      } catch {
+        // fallback: browser will serve from HTTP cache
+      }
     });
+  }, []);
+
+  const drawFrame = useCallback((idx: number) => {
+    const canvas = canvasRef.current;
+    const ctx = ctxRef.current;
+    const bmp = bitmapsRef.current[idx];
+    if (!canvas || !ctx || !bmp) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
   }, []);
 
   const { scrollYProgress } = useScroll({
@@ -49,8 +80,7 @@ export default function HeadScrollSection() {
 
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
     const idx = Math.min(Math.floor(v * FRAME_COUNT), FRAME_COUNT - 1);
-    // Direct DOM update — no React re-render on every scroll tick
-    if (imgRef.current) imgRef.current.src = frames[idx];
+    drawFrame(idx);
     if (v >= 0.22) setBubble1(true);
     if (v >= 0.32) setBubble2(true);
     if (v >= 0.42) setBubble3(true);
@@ -90,11 +120,7 @@ export default function HeadScrollSection() {
                 initial={{ opacity: 0, y: 10, scale: 0.92 }}
                 animate={shown ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 10, scale: 0.92 }}
                 transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                className={`px-3.5 py-2.5 shadow-sm ${
-                  i < 2
-                    ? 'rounded-[18px] rounded-bl-[5px]'
-                    : 'rounded-[18px] rounded-bl-[5px]'
-                } bg-white/90 backdrop-blur-sm border border-[#FFB8E0]/40`}
+                className="px-3.5 py-2.5 shadow-sm rounded-[18px] rounded-bl-[5px] bg-white/90 backdrop-blur-sm border border-[#FFB8E0]/40"
               >
                 {i === 0 ? (
                   <p className="font-script text-2xl lg:text-3xl text-[#BE5985] leading-tight">
@@ -110,20 +136,19 @@ export default function HeadScrollSection() {
           </div>
         </div>
 
-        {/* Head frames — single img, src swapped directly via ref */}
+        {/* Head frames — canvas, ImageBitmap pre-decoded, zero-cost drawImage */}
         <motion.div
           style={{ scale: videoScale }}
           className="relative flex items-center justify-center z-0"
         >
-          <img
-            ref={imgRef}
-            src={frames[0]}
-            alt=""
+          <canvas
+            ref={canvasRef}
+            width={720}
+            height={960}
             aria-hidden="true"
-            className="absolute inset-0 w-auto h-[60vh] sm:h-[70vh] lg:h-[80vh] object-contain select-none"
+            className="h-[60vh] sm:h-[70vh] lg:h-[80vh] w-auto select-none"
             style={{ pointerEvents: 'none' }}
           />
-          <div className="h-[60vh] sm:h-[70vh] lg:h-[80vh] aspect-[3/4]" />
         </motion.div>
 
         {/* Right cards — one-way: appear and stay */}
@@ -182,7 +207,6 @@ export default function HeadScrollSection() {
             ))}
           </div>
         </motion.div>
-
 
       </div>
     </div>
