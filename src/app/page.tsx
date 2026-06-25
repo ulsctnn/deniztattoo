@@ -81,6 +81,18 @@ export default function HomePage() {
     <>
       {/* HERO */}
       <section className="relative min-h-[100dvh] flex flex-col pt-16 overflow-hidden">
+        {/* Background photo */}
+        <Image
+          src="/hero1.png"
+          alt=""
+          fill
+          className="object-cover object-center -z-10"
+          priority
+          sizes="100vw"
+        />
+        {/* Soft overlay — preserves pink palette, keeps text legible */}
+        <div className="absolute inset-0 -z-10 bg-[#FFEDFA]/70" />
+
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex items-center w-full">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center w-full py-12 lg:py-0">
             {/* Left: text */}
@@ -246,38 +258,25 @@ export default function HomePage() {
         </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-12">
-            <div>
-              <motion.h2
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-                className="font-script text-[clamp(2.5rem,6vw,4rem)] text-[#BE5985] leading-tight pb-1"
-              >
-                {t.featured.title}
-              </motion.h2>
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-                className="text-[#6B5A64] text-sm mt-1"
-              >
-                {t.featured.subtitle}
-              </motion.p>
-            </div>
-            <Link
-              href="/projeler"
-              className="flex items-center gap-2 text-sm font-medium text-[#BE5985] hover:text-[#EC7FA9] transition-colors group shrink-0"
+          <div className="mb-12">
+            <motion.h2
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="font-script text-[clamp(2.5rem,6vw,4rem)] text-[#BE5985] leading-tight pb-1"
             >
-              {t.featured.viewAll}
-              <ArrowRight
-                size={15}
-                weight="bold"
-                className="group-hover:translate-x-1 transition-transform"
-              />
-            </Link>
+              {t.featured.title}
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="text-[#6B5A64] text-sm mt-1"
+            >
+              {t.featured.subtitle}
+            </motion.p>
           </div>
 
           {/* Asymmetric grid */}

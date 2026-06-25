@@ -76,7 +76,7 @@ export default function Footer() {
                 <InstagramLogo size={16} weight="fill" />
                 @enmutludeniz.ink
               </a>
-              <p className="text-sm text-white/70">
+              <p className="text-sm text-[#2B2B2B]/70">
                 Veys Art Tattoo Studio
                 <br />
                 Antalya, Turkiye

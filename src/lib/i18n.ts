@@ -20,8 +20,8 @@ export const translations = {
       title: 'Randevu Tarihleri',
       tr: 'Türkiye',
       nl: 'Hollanda',
-      trDates: '27 Mayıs – 4 Temmuz',
-      nlDates: '13 Temmuz – 1 Ağustos',
+      trDates: '27 Mayıs - 4 Temmuz',
+      nlDates: '13 Temmuz - 1 Ağustos',
       open: 'Rezervasyon Açık',
     },
     featured: {
@@ -103,8 +103,8 @@ export const translations = {
       title: 'Booking Dates',
       tr: 'Turkey',
       nl: 'Netherlands',
-      trDates: 'May 27 – July 4',
-      nlDates: 'July 13 – August 1',
+      trDates: 'May 27 - July 4',
+      nlDates: 'July 13 - August 1',
       open: 'Bookings Open',
     },
     featured: {
@@ -186,8 +186,8 @@ export const translations = {
       title: 'Boekingsdata',
       tr: 'Turkije',
       nl: 'Nederland',
-      trDates: '27 mei – 4 juli',
-      nlDates: '13 juli – 1 augustus',
+      trDates: '27 mei - 4 juli',
+      nlDates: '13 juli - 1 augustus',
       open: 'Boekingen open',
     },
     featured: {

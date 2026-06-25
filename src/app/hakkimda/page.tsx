@@ -178,14 +178,14 @@ export default function HakkimdaPage() {
       </section>
 
       {/* PROCESS */}
-      <section className="py-20 lg:py-28 bg-[#BE5985]">
+      <section className="py-20 lg:py-28 bg-[#FFB8E0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.h2
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="font-script text-[clamp(2.2rem,5vw,3.5rem)] text-white leading-tight mb-12 pb-1"
+            className="font-script text-[clamp(2.2rem,5vw,3.5rem)] text-[#BE5985] leading-tight mb-12 pb-1"
           >
             {t.about.processTitle}
           </motion.h2>
@@ -203,18 +203,18 @@ export default function HakkimdaPage() {
                   className="flex gap-4"
                 >
                   <div className="shrink-0">
-                    <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                      <Icon size={18} weight="duotone" className="text-white" />
+                    <div className="w-10 h-10 rounded-full bg-[#BE5985]/20 flex items-center justify-center">
+                      <Icon size={18} weight="duotone" className="text-[#BE5985]" />
                     </div>
                   </div>
                   <div>
-                    <p className="font-display text-3xl text-white/30 leading-none mb-1">
+                    <p className="font-display text-3xl text-[#BE5985]/40 leading-none mb-1">
                       {step}
                     </p>
-                    <h3 className="font-display text-xl tracking-wider text-white mb-2">
+                    <h3 className="font-display text-xl tracking-wider text-[#2B2B2B] mb-2">
                       {label}
                     </h3>
-                    <p className="text-sm text-white/70 leading-relaxed">{desc}</p>
+                    <p className="text-sm text-[#6B5A64] leading-relaxed">{desc}</p>
                   </div>
                 </motion.div>
               );
