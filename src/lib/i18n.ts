@@ -26,7 +26,7 @@ export const translations = {
     },
     featured: {
       eyebrow: 'Seçili Çalışmalar',
-      title: 'Portföy',
+      title: 'Projeler',
       subtitle: 'Her çizgi bir hikaye anlatır.',
       viewAll: 'Tümünü Gör',
     },

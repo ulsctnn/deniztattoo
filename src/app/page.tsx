@@ -169,8 +169,8 @@ export default function HomePage() {
       <HeadScrollSection />
 
       {/* FEATURED WORK — Circular Gallery */}
-      <section ref={portfolioRef} className="relative overflow-hidden" style={{ height: '450vh' }}>
-        <div className="sticky top-0 h-screen overflow-hidden relative">
+      <section ref={portfolioRef} className="relative" style={{ height: '225vh' }}>
+        <div className="sticky top-0 h-screen overflow-hidden relative flex flex-col">
           {/* Shader background */}
           <div className="absolute inset-0 -z-10">
             {mounted && (
@@ -192,18 +192,18 @@ export default function HomePage() {
           </div>
 
           {/* Header */}
-          <div className="absolute top-0 left-0 right-0 text-center px-4 pt-10 pb-2 z-10">
+          <div className="text-center px-4 pt-20 pb-2 z-10 shrink-0">
             <h2 className="font-script text-[clamp(2rem,5vw,3.5rem)] text-[#BE5985] leading-tight pb-1">
               {t.featured.title}
             </h2>
             <p className="text-[#6B5A64] text-sm mt-1">{t.featured.subtitle}</p>
           </div>
 
-          {/* Gallery — explicit top/bottom so h-full always resolves */}
-          <div className="absolute inset-x-0 top-[110px] bottom-[80px]">
+          {/* Gallery */}
+          <div className="flex-1 min-h-0 z-10">
             <CircularGallery
               items={GALLERY_ITEMS}
-              radius={420}
+              radius={320}
               autoRotateSpeed={0.015}
               scrollProgress={galleryProgress}
               className="w-full h-full"
@@ -211,7 +211,7 @@ export default function HomePage() {
           </div>
 
           {/* View All button */}
-          <div className="absolute bottom-0 left-0 right-0 text-center pb-5 z-10">
+          <div className="text-center pb-6 z-10 shrink-0">
             <Link
               href="/projeler"
               className="inline-flex items-center gap-2 border border-[#BE5985] text-[#BE5985] font-medium px-8 py-3 rounded-full hover:bg-[#BE5985] hover:text-white transition-colors text-sm bg-white/60 backdrop-blur-sm"

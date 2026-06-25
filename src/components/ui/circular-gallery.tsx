@@ -81,13 +81,13 @@ const CircularGallery = React.forwardRef<HTMLDivElement, CircularGalleryProps>(
               <div
                 key={item.photo.url + i}
                 role="group"
-                className="absolute w-[240px] h-[320px] md:w-[280px] md:h-[380px]"
+                className="absolute w-[168px] h-[231px] md:w-[210px] md:h-[284px]"
                 style={{
                   transform: `rotateY(${itemAngle}deg) translateZ(${radius}px)`,
                   left: '50%',
                   top: '50%',
-                  marginLeft: '-120px',
-                  marginTop: '-160px',
+                  marginLeft: '-105px',
+                  marginTop: '-142px',
                   opacity,
                   transition: 'opacity 0.3s linear',
                 }}
