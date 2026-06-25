@@ -7,6 +7,7 @@ import { ArrowRight, InstagramLogo, WhatsappLogo } from '@phosphor-icons/react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import BookingBanner from '@/components/BookingBanner';
 import ContactForm from '@/components/ContactForm';
+import HeadScrollSection from '@/components/HeadScrollSection';
 import { MeshGradient } from '@paper-design/shaders-react';
 import { useState, useEffect, useRef } from 'react';
 
@@ -189,6 +190,9 @@ export default function HomePage() {
 
       {/* BOOKING BANNER */}
       <BookingBanner />
+
+      {/* 360 HEAD SCROLL */}
+      <HeadScrollSection />
 
       {/* FEATURED WORK */}
       <section ref={portfolioRef} className="relative py-20 lg:py-28 overflow-hidden">
