@@ -57,9 +57,9 @@ export default function Navbar() {
               <Image
                 src="/logodeno.png"
                 alt="Deniz Enmutlu"
-                width={120}
-                height={48}
-                className="h-10 w-auto object-contain"
+                width={200}
+                height={80}
+                className="h-16 w-auto object-contain"
                 priority
               />
             </Link>

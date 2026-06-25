@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { InstagramLogo, WhatsappLogo, Heart } from '@phosphor-icons/react';
+import Image from 'next/image';
+import { InstagramLogo, WhatsappLogo } from '@phosphor-icons/react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function Footer() {
@@ -15,12 +16,13 @@ export default function Footer() {
           {/* Brand */}
           <div className="space-y-4">
             <div>
-              <span className="font-script text-4xl text-white leading-none block">
-                Deniz
-              </span>
-              <span className="font-display text-base tracking-[0.3em] text-white/80 uppercase">
-                Enmutlu
-              </span>
+              <Image
+                src="/logodeno.png"
+                alt="Deniz Enmutlu"
+                width={160}
+                height={64}
+                className="h-16 w-auto object-contain"
+              />
             </div>
             <p className="text-sm text-white/70 max-w-[26ch] leading-relaxed">
               {t.footer.tagline}
