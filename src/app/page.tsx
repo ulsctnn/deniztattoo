@@ -81,27 +81,27 @@ export default function HomePage() {
     <>
       {/* HERO */}
       <section className="relative min-h-[100dvh] flex flex-col pt-16 overflow-hidden">
-        {/* Background photo */}
-        <Image
-          src="/hero1.png"
-          alt=""
-          fill
-          className="object-cover object-center -z-10"
-          priority
-          sizes="100vw"
+        {/* Background video */}
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover -z-10"
+          src="/denizvid.mp4"
         />
-        {/* Soft overlay — preserves pink palette, keeps text legible */}
-        <div className="absolute inset-0 -z-10 bg-[#FFEDFA]/70" />
+        {/* Gradient overlay: sol tarafı karartır, sağda video açık kalır */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-transparent pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex items-center w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center w-full py-12 lg:py-0">
-            {/* Left: text */}
-            <div className="order-2 lg:order-1">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex items-center w-full">
+          <div className="w-full py-12 lg:py-0">
+            {/* Text */}
+            <div>
               <motion.p
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
-                className="text-xs tracking-[0.22em] uppercase text-[#EC7FA9] font-medium mb-4"
+                className="text-xs tracking-[0.22em] uppercase text-[#FFB8E0] font-medium mb-4"
               >
                 {t.hero.tagline}
               </motion.p>
@@ -112,10 +112,10 @@ export default function HomePage() {
                 transition={{ duration: 0.7, delay: 0.1 }}
                 className="mb-6"
               >
-                <span className="font-script text-[clamp(4rem,12vw,8rem)] text-[#BE5985] leading-[0.9] block pb-1">
+                <span className="font-script text-[clamp(4rem,12vw,8rem)] text-[#FFB8E0] leading-[0.9] block pb-1">
                   Deniz
                 </span>
-                <span className="font-display text-[clamp(2.5rem,8vw,5.5rem)] text-[#2B2B2B] leading-none tracking-[0.05em] block">
+                <span className="font-display text-[clamp(2.5rem,8vw,5.5rem)] text-white leading-none tracking-[0.05em] block">
                   ENMUTLU
                 </span>
               </motion.div>
@@ -124,7 +124,7 @@ export default function HomePage() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.25 }}
-                className="text-[#6B5A64] text-base leading-relaxed max-w-[38ch] mb-8"
+                className="text-white/75 text-base leading-relaxed max-w-[38ch] mb-8"
               >
                 {t.hero.subtitle}
               </motion.p>
@@ -146,7 +146,7 @@ export default function HomePage() {
                 </a>
                 <Link
                   href="/projeler"
-                  className="flex items-center gap-2 text-[#BE5985] font-medium text-sm hover:text-[#EC7FA9] transition-colors group"
+                  className="flex items-center gap-2 text-white font-medium text-sm hover:text-[#FFB8E0] transition-colors group"
                 >
                   {t.hero.ctaSecondary}
                   <ArrowRight
@@ -168,66 +168,21 @@ export default function HomePage() {
                   href="https://www.instagram.com/enmutludeniz.ink/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-xs text-[#6B5A64] hover:text-[#EC7FA9] transition-colors"
+                  className="flex items-center gap-1.5 text-xs text-white/70 hover:text-[#FFB8E0] transition-colors"
                   aria-label="Instagram"
                 >
                   <InstagramLogo size={16} weight="fill" />
                   @enmutludeniz.ink
                 </a>
-                <span className="w-px h-4 bg-[#FFB8E0]" />
+                <span className="w-px h-4 bg-white/30" />
                 <a
                   href="tel:+905533659319"
-                  className="text-xs text-[#6B5A64] hover:text-[#EC7FA9] transition-colors"
+                  className="text-xs text-white/70 hover:text-[#FFB8E0] transition-colors"
                 >
                   +90 553 365 9319
                 </a>
               </motion.div>
             </div>
-
-            {/* Right: hero image polaroid */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="order-1 lg:order-2 flex justify-center lg:justify-end"
-            >
-              <div className="relative">
-                {/* Main polaroid */}
-                <div className="polaroid rotate-1 max-w-[320px] sm:max-w-[380px] lg:max-w-[420px]">
-                  <div className="relative aspect-[3/4] overflow-hidden bg-[#FFB8E0]/20">
-                    <Image
-                      src="https://picsum.photos/seed/tattoo-artist-studio-pink/800/1067"
-                      alt="Deniz Enmutlu - Tattoo Artist"
-                      fill
-                      className="object-cover"
-                      priority
-                      sizes="(max-width: 768px) 320px, 420px"
-                    />
-                  </div>
-                  <p className="text-center font-script text-lg text-[#BE5985] mt-2">
-                    Deniz Enmutlu
-                  </p>
-                </div>
-
-                {/* Decorative small polaroid */}
-                <div className="polaroid -rotate-3 absolute -bottom-6 -left-10 w-28 sm:w-36 hidden sm:block">
-                  <div className="relative aspect-square overflow-hidden bg-[#FFB8E0]/20">
-                    <Image
-                      src="https://picsum.photos/seed/fineline-detail-closeup/300/300"
-                      alt="Fine line tattoo detail"
-                      fill
-                      className="object-cover"
-                      sizes="144px"
-                    />
-                  </div>
-                </div>
-
-                {/* Tag label */}
-                <div className="absolute -top-4 -right-4 bg-[#EC7FA9] text-white text-xs font-medium px-3 py-1.5 rounded-full shadow-sm rotate-6">
-                  Fine Line
-                </div>
-              </div>
-            </motion.div>
           </div>
         </div>
       </section>
@@ -296,31 +251,19 @@ export default function HomePage() {
                     : ''
                 }`}
               >
-                {work.size === 'tall' ? (
-                  // Tall items: grid row-span height'ı dolduruyor, kendi aspect-ratio'su yok
-                  <div className="absolute inset-0">
-                    <Image
-                      src={work.src}
-                      alt={work.alt}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      sizes="(max-width: 768px) 50vw, 33vw"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#BE5985]/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
-                ) : (
-                  // Square/wide items: kendi aspect-ratio'suyla row height'ı belirliyor
-                  <div className={`relative w-full ${work.size === 'wide' ? 'aspect-[16/7]' : 'aspect-square'}`}>
-                    <Image
-                      src={work.src}
-                      alt={work.alt}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      sizes="(max-width: 768px) 50vw, 33vw"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#BE5985]/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
-                )}
+                <div className={`relative w-full ${
+                  work.size === 'tall' ? 'aspect-[3/5]' :
+                  work.size === 'wide' ? 'aspect-[16/7]' : 'aspect-square'
+                }`}>
+                  <Image
+                    src={work.src}
+                    alt={work.alt}
+                    fill
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    sizes="(max-width: 768px) 50vw, 33vw"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#BE5985]/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                </div>
               </motion.div>
             ))}
           </div>
