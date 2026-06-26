@@ -53,14 +53,15 @@ export default function ContactForm() {
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
 
     const countryLabel = COUNTRIES.find((c) => c.value === form.country)?.label ?? '';
+    const countryName = countryLabel.replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu, '').trim();
     const dateStr = `${date.day} ${TR_MONTHS[date.month - 1]} ${date.year}`;
 
     const message = [
-      'Merhaba Deniz! 🌸',
+      'Merhaba Deniz!',
       '',
       `Ad: ${form.name}`,
       form.contact ? `İletişim: ${form.contact}` : '',
-      countryLabel ? `Ülke: ${countryLabel}` : '',
+      countryName ? `Ülke: ${countryName}` : '',
       `Tercih ettiğim tarih: ${dateStr}`,
       '',
       'Dövme fikrim:',
