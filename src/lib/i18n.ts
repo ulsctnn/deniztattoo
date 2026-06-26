@@ -70,7 +70,7 @@ export const translations = {
     },
     projects: {
       eyebrow: 'Çalışmalar',
-      title: 'Portföy',
+      title: 'Galeri',
       subtitle: 'Fine line ve illüstratif dövmelerden seçkiler.',
       filterAll: 'Tümü',
       filterFineLine: 'Fine Line',
@@ -153,7 +153,7 @@ export const translations = {
     },
     projects: {
       eyebrow: 'Work',
-      title: 'Portfolio',
+      title: 'Gallery',
       subtitle: 'A selection of fine line and illustrative tattoos.',
       filterAll: 'All',
       filterFineLine: 'Fine Line',
@@ -236,7 +236,7 @@ export const translations = {
     },
     projects: {
       eyebrow: 'Werk',
-      title: 'Portfolio',
+      title: 'Galerij',
       subtitle: 'Een selectie van fine line en illustratieve tattoos.',
       filterAll: 'Alles',
       filterFineLine: 'Fine Line',
