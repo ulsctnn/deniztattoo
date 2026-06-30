@@ -45,6 +45,18 @@ export const translations = {
       instagram: '@enmutludeniz.ink',
       studio: 'Veys Art Tattoo Studio',
       address: 'Antalya, Türkiye',
+      required: 'Gerekli',
+      countryPlaceholder: '🌍 Ülke seç',
+      whatsappCta: 'WhatsApp ile Yaz',
+      phoneLabel: 'Telefon',
+      countries: {
+        TR: '🇹🇷 Türkiye',
+        NL: '🇳🇱 Hollanda',
+        DE: '🇩🇪 Almanya',
+        BE: '🇧🇪 Belçika',
+        GB: '🇬🇧 İngiltere',
+        OTHER: '🌍 Diğer',
+      },
     },
     about: {
       eyebrow: 'Hakkımda',
@@ -67,6 +79,8 @@ export const translations = {
       step2Desc: 'Onayınız için özgün tasarımı hazırlarım.',
       step3: 'Seans',
       step3Desc: 'Güvenli ve steril bir ortamda dövmenizi yaparım.',
+      illustrativeSubtitle: '& İllüstratif',
+      twoLocations: 'İki lokasyon',
     },
     projects: {
       eyebrow: 'Çalışmalar',
@@ -78,10 +92,16 @@ export const translations = {
       filterMinimal: 'Minimal',
       loadMore: 'Daha Fazla Gör',
     },
+    headSection: {
+      greeting: 'Merhaba, ben Deniz 👋',
+      bio1: 'Fine line ve illüstratif dövme sanatçısıyım. Her çizginin bir anlam taşıdığına inanıyorum.',
+      bio2: 'Antalya\'dan çalışıyor, yılın belirli dönemlerinde Hollanda\'ya seyahat ediyorum ✈️',
+    },
     footer: {
       tagline: 'Fine Line & İllüstratif Dövme Sanatçısı',
       rights: 'Tüm hakları saklıdır.',
       madeWith: 'Sevgiyle yapıldı',
+      navigation: 'Navigasyon',
     },
   },
   en: {
@@ -128,6 +148,18 @@ export const translations = {
       instagram: '@enmutludeniz.ink',
       studio: 'Veys Art Tattoo Studio',
       address: 'Antalya, Turkey',
+      required: 'Required',
+      countryPlaceholder: '🌍 Select country',
+      whatsappCta: 'Message on WhatsApp',
+      phoneLabel: 'Phone',
+      countries: {
+        TR: '🇹🇷 Turkey',
+        NL: '🇳🇱 Netherlands',
+        DE: '🇩🇪 Germany',
+        BE: '🇧🇪 Belgium',
+        GB: '🇬🇧 England',
+        OTHER: '🌍 Other',
+      },
     },
     about: {
       eyebrow: 'About',
@@ -150,6 +182,8 @@ export const translations = {
       step2Desc: 'I create an original design for your approval.',
       step3: 'Session',
       step3Desc: 'I do your tattoo in a safe and sterile environment.',
+      illustrativeSubtitle: '& Illustrative',
+      twoLocations: 'Two locations',
     },
     projects: {
       eyebrow: 'Work',
@@ -161,10 +195,16 @@ export const translations = {
       filterMinimal: 'Minimal',
       loadMore: 'Load More',
     },
+    headSection: {
+      greeting: "Hi, I'm Deniz 👋",
+      bio1: "I'm a fine line and illustrative tattoo artist. I believe every line has meaning.",
+      bio2: 'Based in Antalya, travelling to the Netherlands at certain times of the year ✈️',
+    },
     footer: {
       tagline: 'Fine Line & Illustrative Tattoo Artist',
       rights: 'All rights reserved.',
       madeWith: 'Made with love',
+      navigation: 'Navigation',
     },
   },
   nl: {
@@ -211,6 +251,18 @@ export const translations = {
       instagram: '@enmutludeniz.ink',
       studio: 'Veys Art Tattoo Studio',
       address: 'Antalya, Turkije',
+      required: 'Verplicht',
+      countryPlaceholder: '🌍 Selecteer land',
+      whatsappCta: 'Stuur via WhatsApp',
+      phoneLabel: 'Telefoon',
+      countries: {
+        TR: '🇹🇷 Turkije',
+        NL: '🇳🇱 Nederland',
+        DE: '🇩🇪 Duitsland',
+        BE: '🇧🇪 België',
+        GB: '🇬🇧 Engeland',
+        OTHER: '🌍 Overig',
+      },
     },
     about: {
       eyebrow: 'Over mij',
@@ -233,6 +285,8 @@ export const translations = {
       step2Desc: 'Ik maak een origineel ontwerp ter goedkeuring.',
       step3: 'Sessie',
       step3Desc: 'Ik doe je tattoo in een veilige en steriele omgeving.',
+      illustrativeSubtitle: '& Illustratief',
+      twoLocations: 'Twee locaties',
     },
     projects: {
       eyebrow: 'Werk',
@@ -244,10 +298,16 @@ export const translations = {
       filterMinimal: 'Minimaal',
       loadMore: 'Meer laden',
     },
+    headSection: {
+      greeting: 'Hoi, ik ben Deniz 👋',
+      bio1: 'Ik ben een fine line en illustratieve tattoo kunstenaar. Ik geloof dat elke lijn betekenis heeft.',
+      bio2: 'Gevestigd in Antalya, reizend naar Nederland op bepaalde momenten van het jaar ✈️',
+    },
     footer: {
       tagline: 'Fine Line & Illustratief Tattoo Kunstenaar',
       rights: 'Alle rechten voorbehouden.',
       madeWith: 'Gemaakt met liefde',
+      navigation: 'Navigatie',
     },
   },
 } as const;

@@ -1,15 +1,11 @@
 'use client';
 
 import { useRef, useEffect, useCallback } from 'react';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const ITEM_H = 44;
 const VISIBLE = 5;
 const BG = '#FFEDFA';
-
-const TR_MONTHS = [
-  'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
-  'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
-];
 
 function daysInMonth(month: number, year: number) {
   return new Date(year, month, 0).getDate();
@@ -28,7 +24,7 @@ interface WheelColProps {
 
 function WheelCol({ items, selectedIndex, onSelect, flex = 'flex-1' }: WheelColProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const tid = useRef<NodeJS.Timeout>();
+  const tid = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const userScrolling = useRef(false);
 
   useEffect(() => {
@@ -122,9 +118,12 @@ interface DateWheelPickerProps {
 }
 
 export default function DateWheelPicker({ value, onChange }: DateWheelPickerProps) {
+  const { locale } = useLanguage();
   const base = currentYear();
   const years = Array.from({ length: 3 }, (_, i) => String(base + i));
-  const months = TR_MONTHS;
+  const months = Array.from({ length: 12 }, (_, i) =>
+    new Date(2024, i, 1).toLocaleDateString(locale, { month: 'long' })
+  );
   const days = Array.from(
     { length: daysInMonth(value.month, value.year) },
     (_, i) => String(i + 1).padStart(2, '0'),

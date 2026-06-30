@@ -2,12 +2,14 @@
 
 import { motion, useScroll } from 'framer-motion';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowRight, InstagramLogo, WhatsappLogo } from '@phosphor-icons/react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import BookingBanner from '@/components/BookingBanner';
 import ContactForm from '@/components/ContactForm';
 import HeadScrollSection from '@/components/HeadScrollSection';
 import { CircularGallery, GalleryItem } from '@/components/ui/circular-gallery';
+import { GlassButton } from '@/components/ui/apple-tahoe-liquid-glass-button';
 import { MeshGradient } from '@paper-design/shaders-react';
 import { useState, useEffect, useRef } from 'react';
 
@@ -33,6 +35,7 @@ const HERO_SHADER_COLORS = [
 
 export default function HomePage() {
   const { t } = useLanguage();
+  const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [dims, setDims] = useState({ width: 1920, height: 1080 });
   const portfolioRef = useRef<HTMLElement | null>(null);
@@ -111,15 +114,15 @@ export default function HomePage() {
                 transition={{ duration: 0.6, delay: 0.35 }}
                 className="flex flex-wrap items-center gap-3"
               >
-                <a
-                  href="https://wa.me/905533659319"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 bg-[#BE5985] text-white font-medium px-6 py-3 rounded-full hover:bg-[#EC7FA9] transition-colors active:scale-[0.98] text-sm"
+                <GlassButton
+                  size="sm"
+                  glassColor="rgba(190, 89, 133, 0.32)"
+                  style={{ '--btn-text-color': 'white' } as React.CSSProperties}
+                  onClick={() => window.open('https://wa.me/905533659319', '_blank', 'noopener,noreferrer')}
                 >
                   <WhatsappLogo size={16} weight="fill" />
                   {t.hero.cta}
-                </a>
+                </GlassButton>
                 <Link
                   href="/projeler"
                   className="flex items-center gap-2 text-white font-medium text-sm hover:text-[#FFB8E0] transition-colors group"
@@ -213,13 +216,15 @@ export default function HomePage() {
 
           {/* View All button */}
           <div className="text-center pb-6 z-10 shrink-0">
-            <Link
-              href="/projeler"
-              className="inline-flex items-center gap-2 border border-[#BE5985] text-[#BE5985] font-medium px-8 py-3 rounded-full hover:bg-[#BE5985] hover:text-white transition-colors text-sm bg-white/60 backdrop-blur-sm"
+            <GlassButton
+              size="sm"
+              glassColor="rgba(236, 127, 169, 0.20)"
+              style={{ '--btn-text-color': '#BE5985' } as React.CSSProperties}
+              onClick={() => router.push('/projeler')}
             >
               {t.featured.viewAll}
               <ArrowRight size={15} weight="bold" />
-            </Link>
+            </GlassButton>
           </div>
         </div>
       </section>
@@ -287,9 +292,30 @@ export default function HomePage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.15 }}
-              className="bg-[#FFEDFA] rounded-2xl p-6 sm:p-8 border border-[#FFB8E0]/60"
+              className="relative overflow-hidden rounded-2xl p-6 sm:p-8 border border-[#FFB8E0]/60"
             >
-              <ContactForm />
+              {/* Shader background */}
+              {mounted ? (
+                <>
+                  <MeshGradient
+                    width={700}
+                    height={600}
+                    colors={HERO_SHADER_COLORS}
+                    distortion={0.6}
+                    swirl={0.5}
+                    speed={0.35}
+                    grainMixer={0}
+                    grainOverlay={0}
+                    style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', display: 'block' }}
+                  />
+                  <div className="absolute inset-0 bg-white/25 pointer-events-none" />
+                </>
+              ) : (
+                <div className="absolute inset-0 bg-[#FFEDFA]" />
+              )}
+              <div className="relative z-10">
+                <ContactForm />
+              </div>
             </motion.div>
           </div>
         </div>

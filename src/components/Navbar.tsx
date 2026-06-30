@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { List, X } from '@phosphor-icons/react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Locale } from '@/lib/i18n';
+import { GlassButton } from '@/components/ui/apple-tahoe-liquid-glass-button';
 
 const LOCALES: { code: Locale; label: string }[] = [
   { code: 'tr', label: 'TR' },
@@ -83,7 +84,7 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`text-sm font-medium tracking-wide transition-colors relative ${
+                  className={`text-sm font-semibold tracking-wide transition-colors relative ${
                     isActive(link.href)
                       ? 'text-[#BE5985]'
                       : 'text-[#2B2B2B] hover:text-[#EC7FA9]'
@@ -126,14 +127,14 @@ export default function Navbar() {
               </div>
 
               {/* Book CTA */}
-              <a
-                href="https://wa.me/905533659319"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-[#BE5985] text-white text-sm font-medium px-5 py-2 rounded-full hover:bg-[#EC7FA9] transition-colors active:scale-[0.98]"
+              <GlassButton
+                size="sm"
+                glassColor="rgba(190, 89, 133, 0.30)"
+                style={{ '--btn-text-color': 'white' } as React.CSSProperties}
+                onClick={() => window.open('https://wa.me/905533659319', '_blank', 'noopener,noreferrer')}
               >
                 {t.nav.bookNow}
-              </a>
+              </GlassButton>
             </div>
 
             {/* Mobile: lang + hamburger */}
@@ -204,14 +205,15 @@ export default function Navbar() {
             </nav>
 
             <div className="mt-auto">
-              <a
-                href="https://wa.me/905533659319"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block w-full text-center bg-[#BE5985] text-white text-base font-medium px-6 py-4 rounded-full hover:bg-[#EC7FA9] transition-colors"
+              <GlassButton
+                size="default"
+                glassColor="rgba(190, 89, 133, 0.28)"
+                style={{ '--btn-text-color': 'white' } as React.CSSProperties}
+                className="w-full"
+                onClick={() => window.open('https://wa.me/905533659319', '_blank', 'noopener,noreferrer')}
               >
                 {t.nav.bookNow}
-              </a>
+              </GlassButton>
               <p className="text-center text-sm text-[#6B5A64] mt-4">
                 +90 553 365 9319
               </p>

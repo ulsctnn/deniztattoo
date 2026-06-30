@@ -70,7 +70,7 @@ export default function IletisimPage() {
     },
     {
       icon: Phone,
-      label: 'Telefon',
+      label: t.contact.phoneLabel,
       value: '+90 553 365 9319',
       href: 'tel:+905533659319',
       external: false,
@@ -212,7 +212,7 @@ export default function IletisimPage() {
                 className="flex items-center justify-center gap-2 w-full bg-[#25D366] text-white font-medium py-3 rounded-full hover:bg-[#20BA5A] transition-colors text-sm"
               >
                 <WhatsappLogo size={18} weight="fill" />
-                WhatsApp ile Yaz
+                {t.contact.whatsappCta}
               </a>
             </motion.div>
           </div>

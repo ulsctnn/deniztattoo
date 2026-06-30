@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { PaperPlaneTilt, CheckCircle } from '@phosphor-icons/react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import DateWheelPicker, { WheelDate } from './DateWheelPicker';
+import { GlassButton } from '@/components/ui/apple-tahoe-liquid-glass-button';
 
 interface FormState {
   name: string;
@@ -12,15 +13,6 @@ interface FormState {
   idea: string;
   country: string;
 }
-
-const COUNTRIES = [
-  { value: 'TR', label: '🇹🇷 Türkiye' },
-  { value: 'NL', label: '🇳🇱 Hollanda' },
-  { value: 'DE', label: '🇩🇪 Almanya' },
-  { value: 'BE', label: '🇧🇪 Belçika' },
-  { value: 'GB', label: '🇬🇧 İngiltere' },
-  { value: 'OTHER', label: '🌍 Diğer' },
-];
 
 const TR_MONTHS = [
   'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
@@ -33,7 +25,16 @@ function todayDate(): WheelDate {
 }
 
 export default function ContactForm() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+
+  const COUNTRIES = [
+    { value: 'TR', label: t.contact.countries.TR },
+    { value: 'NL', label: t.contact.countries.NL },
+    { value: 'DE', label: t.contact.countries.DE },
+    { value: 'BE', label: t.contact.countries.BE },
+    { value: 'GB', label: t.contact.countries.GB },
+    { value: 'OTHER', label: t.contact.countries.OTHER },
+  ];
   const [form, setForm] = useState<FormState>({ name: '', contact: '', idea: '', country: '' });
   const [date, setDate] = useState<WheelDate>(todayDate());
   const [showPicker, setShowPicker] = useState(false);
@@ -42,8 +43,8 @@ export default function ContactForm() {
 
   const validate = () => {
     const e: Partial<FormState> = {};
-    if (!form.name.trim()) e.name = 'Gerekli';
-    if (!form.idea.trim()) e.idea = 'Gerekli';
+    if (!form.name.trim()) e.name = t.contact.required;
+    if (!form.idea.trim()) e.idea = t.contact.required;
     return e;
   };
 
@@ -119,7 +120,7 @@ export default function ContactForm() {
                 onChange={(e) => setForm((f) => ({ ...f, country: e.target.value }))}
                 className={`${inputBase} border-[#FFB8E0] appearance-none cursor-pointer`}
               >
-                <option value="" disabled>🌍 Ülke seç</option>
+                <option value="" disabled>{t.contact.countryPlaceholder}</option>
                 {COUNTRIES.map((c) => (
                   <option key={c.value} value={c.value}>{c.label}</option>
                 ))}
@@ -133,7 +134,7 @@ export default function ContactForm() {
                 className={`${inputBase} border-[#FFB8E0] text-left flex items-center justify-between`}
               >
                 <span className={date ? 'text-[#2B2B2B]' : 'text-[#6B5A64]/60'}>
-                  📅 {`${date.day} ${TR_MONTHS[date.month - 1]} ${date.year}`}
+                  📅 {new Date(date.year, date.month - 1, date.day).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}
                 </span>
                 <span className="text-[#6B5A64]/50 text-xs">{showPicker ? '▲' : '▼'}</span>
               </button>
@@ -163,13 +164,16 @@ export default function ContactForm() {
               {errors.idea && <p className="text-red-500 text-xs mt-1 ml-1">{errors.idea}</p>}
             </div>
 
-            <button
+            <GlassButton
               type="submit"
-              className="w-full flex items-center justify-center gap-2 bg-[#BE5985] text-white font-medium py-4 rounded-full hover:bg-[#EC7FA9] transition-colors active:scale-[0.98] text-sm"
+              size="default"
+              glassColor="rgba(190, 89, 133, 0.28)"
+              style={{ '--btn-text-color': 'white' } as React.CSSProperties}
+              className="w-full"
             >
               <PaperPlaneTilt size={17} weight="fill" />
               {t.contact.submit}
-            </button>
+            </GlassButton>
           </motion.form>
         )}
       </AnimatePresence>

@@ -3,14 +3,38 @@
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
 import { Needle, Pencil, Sparkle, ArrowRight, MapPin } from '@phosphor-icons/react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import BookingBanner from '@/components/BookingBanner';
+import { GlassButton } from '@/components/ui/apple-tahoe-liquid-glass-button';
+import { MeshGradient } from '@paper-design/shaders-react';
 
 const PROCESS_ICONS = [Pencil, Needle, Sparkle];
 
+const SHADER_COLORS = [
+  "#FFEDFA",
+  "#FFB8E0",
+  "#F4AECE",
+  "#EC7FA9",
+  "#BE5985",
+  "#FFD5F0",
+];
+
 export default function HakkimdaPage() {
   const { t } = useLanguage();
+  const router = useRouter();
+  const [mounted, setMounted] = useState(false);
+  const [dims, setDims] = useState({ width: 1920, height: 1080 });
+
+  useEffect(() => {
+    setMounted(true);
+    const measure = () => setDims({ width: window.innerWidth, height: window.innerHeight });
+    const id = setTimeout(measure, 100);
+    window.addEventListener('resize', measure);
+    return () => { clearTimeout(id); window.removeEventListener('resize', measure); };
+  }, []);
 
   const styles = [
     { key: 'style1', icon: Needle, label: t.about.style1, desc: t.about.style1Desc },
@@ -29,19 +53,28 @@ export default function HakkimdaPage() {
       {/* ═══════════════════════════════════════════════════
           HERO — Full-viewport editorial split layout
       ═══════════════════════════════════════════════════ */}
-      <section className="relative min-h-[100svh] flex items-center overflow-hidden pt-20 pb-12">
+      <section className="relative h-[90svh] flex items-end overflow-hidden">
 
-        {/* DEPTH 0 — background */}
-        <div className="absolute inset-0 bg-[#FFEDFA]" aria-hidden="true" />
+        {/* DEPTH 0 — shader background */}
+        <div className="absolute inset-0" aria-hidden="true">
+          {mounted ? (
+            <MeshGradient
+              width={dims.width}
+              height={dims.height}
+              colors={SHADER_COLORS}
+              distortion={0.6}
+              swirl={0.5}
+              speed={0.35}
+              grainMixer={0}
+              grainOverlay={0}
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+            />
+          ) : (
+            <div className="absolute inset-0 bg-[#FFEDFA]" />
+          )}
+        </div>
 
-        {/* DEPTH 1 — atmospheric glow behind photo cluster */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 2 }}
-          className="absolute right-0 top-1/2 -translate-y-1/2 w-[55%] h-[90%] rounded-full bg-[#FFB8E0]/25 blur-[90px] pointer-events-none"
-          aria-hidden="true"
-        />
+        {/* DEPTH 1 — ambient glow */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -73,17 +106,17 @@ export default function HakkimdaPage() {
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-10 lg:gap-16 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-end w-full">
 
             {/* ─── LEFT: Typography — DEPTH 4 ─── */}
-            <div className="order-2 lg:order-1 relative z-10">
+            <div className="relative z-10 pb-10">
 
               {/* Eyebrow with line */}
               <motion.div
                 initial={{ opacity: 0, x: -16 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.7, delay: 0.15 }}
-                className="flex items-center gap-3 mb-5"
+                className="flex items-center gap-3 mb-3"
               >
                 <div className="h-px w-10 bg-[#EC7FA9]" />
                 <span className="text-[0.7rem] tracking-[0.28em] uppercase text-[#EC7FA9] font-medium">
@@ -98,7 +131,7 @@ export default function HakkimdaPage() {
                     initial={{ y: '105%' }}
                     animate={{ y: 0 }}
                     transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
-                    className="font-script text-[clamp(4.5rem,12vw,9.5rem)] text-[#BE5985] leading-none"
+                    className="font-script text-[clamp(3.2rem,8vw,6.5rem)] text-[#BE5985] leading-none"
                   >
                     Deniz
                   </motion.h1>
@@ -108,7 +141,7 @@ export default function HakkimdaPage() {
                     initial={{ y: '105%' }}
                     animate={{ y: 0 }}
                     transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1], delay: 0.38 }}
-                    className="font-script text-[clamp(3.5rem,10vw,8rem)] text-[#BE5985] leading-none"
+                    className="font-script text-[clamp(2.6rem,6.5vw,5.2rem)] text-[#BE5985] leading-none"
                   >
                     Enmutlu
                   </motion.h1>
@@ -120,7 +153,7 @@ export default function HakkimdaPage() {
                 initial={{ scaleX: 0, opacity: 0 }}
                 animate={{ scaleX: 1, opacity: 1 }}
                 transition={{ duration: 0.9, delay: 0.58, ease: 'easeOut' }}
-                className="flex items-center gap-3 my-5 origin-left"
+                className="flex items-center gap-3 my-3 origin-left"
               >
                 <div className="h-px w-[80px] bg-gradient-to-r from-[#EC7FA9] to-transparent" />
                 <div className="w-1.5 h-1.5 rounded-full bg-[#EC7FA9]" />
@@ -132,7 +165,7 @@ export default function HakkimdaPage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.65 }}
-                className="font-script text-lg sm:text-xl text-[#6B5A64] italic mb-4"
+                className="font-script text-base sm:text-lg text-[#6B5A64] italic mb-2"
               >
                 {t.about.subtitle}
               </motion.p>
@@ -142,7 +175,7 @@ export default function HakkimdaPage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.72 }}
-                className="text-[#6B5A64] leading-relaxed text-sm sm:text-base max-w-[48ch] mb-7"
+                className="text-[#6B5A64] leading-relaxed text-sm max-w-[48ch] mb-4"
               >
                 {t.about.bio1}
               </motion.p>
@@ -152,18 +185,18 @@ export default function HakkimdaPage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.78 }}
-                className="flex items-center gap-6 mb-8"
+                className="flex items-center gap-6 mb-5"
               >
                 <div>
                   <p className="font-display text-2xl text-[#BE5985] tracking-wider">Fine Line</p>
-                  <p className="text-xs text-[#6B5A64] mt-0.5 tracking-wide">& İllüstratif</p>
+                  <p className="text-xs text-[#6B5A64] mt-0.5 tracking-wide">{t.about.illustrativeSubtitle}</p>
                 </div>
                 <div className="w-px h-9 bg-[#FFB8E0]" />
                 <div className="flex items-center gap-1.5">
                   <MapPin size={14} weight="fill" className="text-[#EC7FA9]" />
                   <div>
                     <p className="font-display text-2xl text-[#BE5985] tracking-wider">TR · NL</p>
-                    <p className="text-xs text-[#6B5A64] mt-0.5 tracking-wide">İki lokasyon</p>
+                    <p className="text-xs text-[#6B5A64] mt-0.5 tracking-wide">{t.about.twoLocations}</p>
                   </div>
                 </div>
               </motion.div>
@@ -173,131 +206,46 @@ export default function HakkimdaPage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.88 }}
-                className="flex flex-wrap items-center gap-4"
+                className="flex flex-wrap items-center gap-3"
               >
-                <Link
-                  href="/iletisim"
-                  className="inline-flex items-center gap-2 bg-[#BE5985] text-white font-medium px-7 py-3 rounded-full hover:bg-[#EC7FA9] transition-colors text-sm group shadow-md shadow-[#BE5985]/20"
+                <GlassButton
+                  size="sm"
+                  glassColor="rgba(190, 89, 133, 0.32)"
+                  style={{ '--btn-text-color': 'white' } as React.CSSProperties}
+                  onClick={() => router.push('/iletisim')}
                 >
                   {t.nav.bookNow}
-                  <ArrowRight
-                    size={15}
-                    weight="bold"
-                    className="group-hover:translate-x-0.5 transition-transform"
-                  />
-                </Link>
+                </GlassButton>
                 <Link
                   href="/projeler"
-                  className="text-sm text-[#BE5985] font-medium hover:text-[#EC7FA9] transition-colors underline-offset-4 hover:underline"
+                  className="flex items-center gap-2 text-[#BE5985] font-medium text-sm hover:text-[#EC7FA9] transition-colors group"
                 >
                   {t.hero.ctaSecondary}
+                  <ArrowRight size={15} weight="bold" className="group-hover:translate-x-1 transition-transform" />
                 </Link>
               </motion.div>
             </div>
 
-            {/* ─── RIGHT: Photo cluster — DEPTH 2-3 ─── */}
-            <div className="order-1 lg:order-2 relative h-[380px] sm:h-[480px] lg:h-[600px]">
-
-              {/* Subtle glow behind cluster */}
-              <div
-                className="absolute inset-[8%] rounded-full bg-[#FFB8E0]/30 blur-[50px] pointer-events-none"
-                aria-hidden="true"
+            {/* ─── RIGHT: Photo sticker ─── */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
+              className="relative hidden lg:flex justify-center items-end h-full pt-20"
+            >
+              <Image
+                src="/hakkimda2.png"
+                alt="Deniz Enmutlu"
+                width={900}
+                height={1350}
+                className="object-contain object-bottom w-full max-h-full scale-125 origin-bottom"
+                sizes="55vw"
+                priority
               />
-
-              {/* Card A — back layer, top-right, rotate +5° */}
-              <motion.div
-                initial={{ opacity: 0, x: 50, rotate: 5 }}
-                animate={{ opacity: 1, x: 0, rotate: 5 }}
-                transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
-                className="absolute top-0 right-[2%] w-[42%] rounded-2xl overflow-hidden shadow-xl"
-                style={{ transformOrigin: 'bottom right' }}
-                aria-hidden="true"
-              >
-                <div className="relative w-full aspect-[3/4] bg-[#FFB8E0]/20">
-                  <Image
-                    src="/tattoo/IMG_4513.JPG.jpeg"
-                    alt=""
-                    fill
-                    className="object-cover"
-                    sizes="220px"
-                  />
-                </div>
-              </motion.div>
-
-              {/* Card B — back layer, bottom-left, rotate -5° */}
-              <motion.div
-                initial={{ opacity: 0, x: -40, rotate: -5 }}
-                animate={{ opacity: 1, x: 0, rotate: -5 }}
-                transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.45 }}
-                className="absolute bottom-0 left-[2%] w-[38%] rounded-2xl overflow-hidden shadow-xl"
-                style={{ transformOrigin: 'bottom left' }}
-                aria-hidden="true"
-              >
-                <div className="relative w-full aspect-[3/4] bg-[#FFB8E0]/20">
-                  <Image
-                    src="/tattoo/IMG_4677.JPG.jpeg"
-                    alt=""
-                    fill
-                    className="object-cover"
-                    sizes="200px"
-                  />
-                </div>
-              </motion.div>
-
-              {/* Card C — front/hero card, center, polaroid style, rotate -2° */}
-              <motion.div
-                initial={{ opacity: 0, y: 40, rotate: -2 }}
-                animate={{ opacity: 1, y: 0, rotate: -2 }}
-                transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.62 }}
-                className="absolute top-[8%] left-[18%] lg:left-[14%] w-[54%] shadow-2xl"
-                style={{ transformOrigin: 'center center' }}
-              >
-                <div className="bg-white p-2.5 pb-9 rounded-sm shadow-lg">
-                  <div className="relative w-full aspect-[3/4] overflow-hidden bg-[#FFB8E0]/20">
-                    <Image
-                      src="/tattoo/IMG_4733.JPG.jpeg"
-                      alt="Deniz Enmutlu — fine line tattoo çalışması"
-                      fill
-                      className="object-cover"
-                      sizes="280px"
-                    />
-                  </div>
-                  <p className="text-center font-script text-base text-[#BE5985] mt-1 pb-1">
-                    fine line
-                  </p>
-                </div>
-              </motion.div>
-
-              {/* Floating location badge */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.7, rotate: 0 }}
-                animate={{ opacity: 1, scale: 1, rotate: 10 }}
-                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 1.0 }}
-                className="absolute bottom-[8%] right-[-2%] lg:right-[-4%] bg-[#BE5985] text-white rounded-2xl px-4 py-3 shadow-lg shadow-[#BE5985]/30"
-                aria-hidden="true"
-              >
-                <p className="font-script text-xl leading-none">Antalya</p>
-                <p className="text-[0.65rem] text-white/80 mt-1 tracking-wide">& Amsterdam</p>
-              </motion.div>
-            </div>
+            </motion.div>
           </div>
         </div>
 
-        {/* Scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 1.3 }}
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 pointer-events-none"
-          aria-hidden="true"
-        >
-          <span className="text-[0.6rem] tracking-[0.2em] uppercase text-[#EC7FA9]/50">scroll</span>
-          <motion.div
-            animate={{ y: [0, 6, 0] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-px h-7 bg-gradient-to-b from-[#EC7FA9]/50 to-transparent"
-          />
-        </motion.div>
       </section>
 
       {/* BOOKING BANNER */}
@@ -352,7 +300,7 @@ export default function HakkimdaPage() {
             {t.about.processTitle}
           </motion.h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {process.map(({ step, label, desc }, i) => {
               const Icon = PROCESS_ICONS[i];
               return (
@@ -362,22 +310,20 @@ export default function HakkimdaPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.6, delay: i * 0.12 }}
-                  className="flex gap-4"
+                  className="bg-white rounded-2xl p-6 border border-white/60 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 group"
                 >
-                  <div className="shrink-0">
-                    <div className="w-10 h-10 rounded-full bg-[#BE5985]/20 flex items-center justify-center">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-[#FFB8E0]/40 flex items-center justify-center group-hover:bg-[#EC7FA9]/20 transition-colors">
                       <Icon size={18} weight="duotone" className="text-[#BE5985]" />
                     </div>
-                  </div>
-                  <div>
-                    <p className="font-display text-3xl text-[#BE5985]/40 leading-none mb-1">
+                    <p className="font-display text-3xl text-[#BE5985]/30 leading-none">
                       {step}
                     </p>
-                    <h3 className="font-display text-xl tracking-wider text-[#2B2B2B] mb-2">
-                      {label}
-                    </h3>
-                    <p className="text-sm text-[#6B5A64] leading-relaxed">{desc}</p>
                   </div>
+                  <h3 className="font-display text-xl tracking-wider text-[#2B2B2B] mb-2">
+                    {label}
+                  </h3>
+                  <p className="text-sm text-[#6B5A64] leading-relaxed">{desc}</p>
                 </motion.div>
               );
             })}
@@ -403,17 +349,14 @@ export default function HakkimdaPage() {
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
           >
-            <Link
-              href="/iletisim"
-              className="inline-flex items-center gap-2 bg-[#BE5985] text-white font-medium px-8 py-4 rounded-full hover:bg-[#EC7FA9] transition-colors text-sm group"
+            <GlassButton
+              size="sm"
+              glassColor="rgba(190, 89, 133, 0.32)"
+              style={{ '--btn-text-color': 'white' } as React.CSSProperties}
+              onClick={() => router.push('/iletisim')}
             >
               {t.nav.bookNow}
-              <ArrowRight
-                size={15}
-                weight="bold"
-                className="group-hover:translate-x-1 transition-transform"
-              />
-            </Link>
+            </GlassButton>
           </motion.div>
         </div>
       </section>

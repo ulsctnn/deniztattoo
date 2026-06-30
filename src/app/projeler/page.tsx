@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { motion, AnimatePresence, PanInfo } from 'framer-motion';
 import Image from 'next/image';
-import Link from 'next/link';
-import { X, MagnifyingGlassPlus } from '@phosphor-icons/react';
+import { useRouter } from 'next/navigation';
+import { X, ArrowLeft, ArrowRight, MagnifyingGlassPlus } from '@phosphor-icons/react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { GlassButton } from '@/components/ui/apple-tahoe-liquid-glass-button';
 
 const TATTOO_FILES = [
   '0B83D1EE-6603-4A47-A1B9-5BF542DD70F0.JPG.jpeg',
@@ -59,24 +60,86 @@ const TATTOO_FILES = [
   'IMG_5308.JPG.jpeg',
 ];
 
-interface Work {
-  id: number;
-  src: string;
-}
-
-const WORKS: Work[] = TATTOO_FILES.map((file, i) => ({
-  id: i + 1,
-  src: `/tattoo/${file}`,
-}));
+const WORKS = TATTOO_FILES.map((file, i) => ({ id: i + 1, src: `/tattoo/${file}` }));
 
 export default function ProjelerPage() {
   const { t } = useLanguage();
-  const [lightbox, setLightbox] = useState<Work | null>(null);
+  const router = useRouter();
+  const [current, setCurrent] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [cardW, setCardW] = useState(260);
+  const thumbsRef = useRef<HTMLDivElement>(null);
+
+  const cardGap = 20;
+  const cardH = Math.round(cardW * (4 / 3));
+
+  useEffect(() => {
+    const update = () => {
+      if (window.innerWidth >= 1024) setCardW(380);
+      else if (window.innerWidth >= 640) setCardW(300);
+      else setCardW(240);
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+
+  const prev = useCallback(() => setCurrent(c => (c - 1 + WORKS.length) % WORKS.length), []);
+  const next = useCallback(() => setCurrent(c => (c + 1) % WORKS.length), []);
+  const goTo = useCallback((i: number) => setCurrent(i), []);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (lightboxIndex !== null) {
+        if (e.key === 'ArrowLeft') setLightboxIndex(i => i !== null ? (i - 1 + WORKS.length) % WORKS.length : null);
+        else if (e.key === 'ArrowRight') setLightboxIndex(i => i !== null ? (i + 1) % WORKS.length : null);
+        else if (e.key === 'Escape') setLightboxIndex(null);
+      } else {
+        if (e.key === 'ArrowLeft') prev();
+        else if (e.key === 'ArrowRight') next();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [lightboxIndex, prev, next]);
+
+  useEffect(() => {
+    const container = thumbsRef.current;
+    if (!container) return;
+    const el = container.children[current] as HTMLElement | undefined;
+    if (!el) return;
+    const target = el.offsetLeft - container.offsetWidth / 2 + el.offsetWidth / 2;
+    container.scrollTo({ left: target, behavior: 'smooth' });
+  }, [current]);
+
+  // Auto-play: her 3 saniyede bir sağa geç, lightbox açıkken dur
+  useEffect(() => {
+    if (lightboxIndex !== null) return;
+    const id = setInterval(next, 3000);
+    return () => clearInterval(id);
+  }, [lightboxIndex, next]);
+
+  const handleCarouselDragEnd = (_: unknown, info: PanInfo) => {
+    const big = Math.abs(info.offset.x) > 60 || Math.abs(info.velocity.x) > 300;
+    if (!big) return;
+    if (info.offset.x < 0 || info.velocity.x < 0) next();
+    else prev();
+  };
+
+  const handleLightboxDragEnd = (_: unknown, info: PanInfo) => {
+    const big = Math.abs(info.offset.x) > 60 || Math.abs(info.velocity.x) > 300;
+    if (!big) return;
+    if (info.offset.x < 0 || info.velocity.x < 0) {
+      setLightboxIndex(i => i !== null ? (i + 1) % WORKS.length : null);
+    } else {
+      setLightboxIndex(i => i !== null ? (i - 1 + WORKS.length) % WORKS.length : null);
+    }
+  };
 
   return (
     <>
       {/* HEADER */}
-      <section className="pt-28 pb-8 lg:pt-36 lg:pb-12">
+      <section className="pt-28 pb-10 lg:pt-36 lg:pb-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.p
             initial={{ opacity: 0, y: 12 }}
@@ -105,96 +168,220 @@ export default function ProjelerPage() {
         </div>
       </section>
 
-      {/* GALLERY — uniform portrait grid */}
-      <section className="pb-16 lg:pb-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
-            {WORKS.map((work, i) => (
-              <motion.button
+      {/* GALLERY */}
+      <section className="bg-[#FFEDFA]">
+
+        {/* ── Cinematic Carousel ── */}
+        <motion.div
+          className="relative overflow-hidden cursor-grab active:cursor-grabbing select-none"
+          style={{ height: cardH + 48 }}
+          drag="x"
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.04}
+          onDragEnd={handleCarouselDragEnd}
+        >
+          {WORKS.map((work, i) => {
+            let offset = i - current;
+            const half = WORKS.length / 2;
+            if (offset > half) offset -= WORKS.length;
+            if (offset < -half) offset += WORKS.length;
+
+            const isActive = offset === 0;
+            const isNear = Math.abs(offset) <= 1;
+
+            return (
+              <motion.div
                 key={work.id}
-                initial={{ opacity: 0, scale: 0.97 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.4, delay: (i % 8) * 0.04 }}
-                onClick={() => setLightbox(work)}
-                className="group relative w-full overflow-hidden rounded-xl cursor-pointer bg-[#FFB8E0]/20"
-                aria-label={`Fotoğrafı büyüt ${work.id}`}
+                animate={{
+                  x: offset * (cardW + cardGap),
+                  scale: isActive ? 1 : 0.8,
+                  opacity: isNear ? (isActive ? 1 : 0.4) : 0,
+                  zIndex: isActive ? 2 : 1,
+                }}
+                transition={{ type: 'spring', stiffness: 260, damping: 28, mass: 0.85 }}
+                style={{
+                  position: 'absolute',
+                  top: 24,
+                  left: '50%',
+                  marginLeft: -cardW / 2,
+                  width: cardW,
+                  height: cardH,
+                  pointerEvents: isNear ? 'auto' : 'none',
+                  borderRadius: 20,
+                  overflow: 'hidden',
+                }}
+                className="group"
+                onClick={() => {
+                  if (isActive) setLightboxIndex(i);
+                  else goTo(i);
+                }}
               >
-                <div className="relative w-full aspect-[3/4]">
-                  <Image
-                    src={work.src}
-                    alt={`Deniz Enmutlu tattoo çalışması ${work.id}`}
-                    fill
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                  />
-                  {/* Hover overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#BE5985]/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <div className="w-11 h-11 rounded-full bg-white/20 backdrop-blur-sm border border-white/40 flex items-center justify-center">
-                      <MagnifyingGlassPlus size={20} weight="bold" className="text-white" />
+                <Image
+                  src={work.src}
+                  alt={`Deniz Enmutlu tattoo ${work.id}`}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 640px) 260px, (max-width: 1024px) 320px, 400px"
+                  priority={isActive}
+                />
+                {isActive && (
+                  <>
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#BE5985]/30 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+                      <div className="w-13 h-13 rounded-full bg-white/10 backdrop-blur-md border border-white/25 flex items-center justify-center">
+                        <MagnifyingGlassPlus size={22} weight="bold" className="text-white" />
+                      </div>
                     </div>
-                  </div>
-                </div>
-              </motion.button>
-            ))}
+                  </>
+                )}
+              </motion.div>
+            );
+          })}
+        </motion.div>
+
+        {/* ── Controls bar ── */}
+        <div className="flex items-center justify-between px-6 sm:px-14 pt-5 pb-4">
+          <button
+            onClick={prev}
+            aria-label="Önceki"
+            className="w-10 h-10 rounded-full border border-[#BE5985]/25 hover:border-[#BE5985]/60 text-[#BE5985]/50 hover:text-[#BE5985] flex items-center justify-center transition-all duration-200 hover:bg-[#FFB8E0]/30"
+          >
+            <ArrowLeft size={16} />
+          </button>
+
+          <div className="flex flex-col items-center gap-2.5">
+            <p className="text-[#BE5985]/50 text-xs tracking-[0.18em] tabular-nums">
+              <span className="text-[#BE5985] text-lg font-light">{String(current + 1).padStart(2, '0')}</span>
+              &ensp;/&ensp;
+              {String(WORKS.length).padStart(2, '0')}
+            </p>
+            <div className="w-28 h-px bg-[#FFB8E0]/50 rounded-full overflow-hidden">
+              <motion.div
+                className="h-full bg-gradient-to-r from-[#EC7FA9] to-[#BE5985] rounded-full"
+                animate={{ width: `${((current + 1) / WORKS.length) * 100}%` }}
+                transition={{ type: 'spring', stiffness: 180, damping: 28 }}
+              />
+            </div>
           </div>
+
+          <button
+            onClick={next}
+            aria-label="Sonraki"
+            className="w-10 h-10 rounded-full border border-[#BE5985]/25 hover:border-[#BE5985]/60 text-[#BE5985]/50 hover:text-[#BE5985] flex items-center justify-center transition-all duration-200 hover:bg-[#FFB8E0]/30"
+          >
+            <ArrowRight size={16} />
+          </button>
+        </div>
+
+        {/* ── Thumbnail strip ── */}
+        <div
+          ref={thumbsRef}
+          className="flex gap-1.5 overflow-x-auto px-4 pb-8 pt-1 [&::-webkit-scrollbar]:hidden"
+          style={{ scrollbarWidth: 'none' }}
+        >
+          {WORKS.map((work, i) => (
+            <motion.button
+              key={work.id}
+              onClick={() => goTo(i)}
+              animate={{
+                opacity: i === current ? 1 : 0.3,
+                scale: i === current ? 1 : 0.94,
+              }}
+              transition={{ duration: 0.18 }}
+              className="relative flex-shrink-0 rounded-lg overflow-hidden"
+              style={{
+                width: 46,
+                height: 61,
+                outline: i === current ? '2px solid #EC7FA9' : '2px solid transparent',
+                outlineOffset: 2,
+              }}
+            >
+              <Image src={work.src} alt="" fill className="object-cover" sizes="46px" />
+            </motion.button>
+          ))}
         </div>
       </section>
 
       {/* CTA */}
       <section className="py-16 text-center border-t border-[#FFB8E0]/40">
         <div className="max-w-lg mx-auto px-4">
-          <p className="font-script text-3xl text-[#BE5985] mb-2 pb-1">
-            {t.contact.subtitle}
-          </p>
+          <p className="font-script text-3xl text-[#BE5985] mb-2 pb-1">{t.contact.subtitle}</p>
           <p className="text-sm text-[#6B5A64] mb-6">{t.contact.eyebrow}</p>
-          <Link
-            href="/iletisim"
-            className="inline-flex items-center gap-2 bg-[#BE5985] text-white font-medium px-8 py-3 rounded-full hover:bg-[#EC7FA9] transition-colors text-sm"
-          >
+          <GlassButton onClick={() => router.push('/iletisim')} size="default">
             {t.nav.bookNow}
-          </Link>
+          </GlassButton>
         </div>
       </section>
 
       {/* LIGHTBOX */}
       <AnimatePresence>
-        {lightbox && (
+        {lightboxIndex !== null && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
-            onClick={() => setLightbox(null)}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 bg-black/96 flex items-center justify-center"
+            onClick={() => setLightboxIndex(null)}
           >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="relative max-h-[90dvh] max-w-[90vw] sm:max-w-md"
-              onClick={(e) => e.stopPropagation()}
+            {/* Prev */}
+            <button
+              onClick={(e) => { e.stopPropagation(); setLightboxIndex(i => i !== null ? (i - 1 + WORKS.length) % WORKS.length : null); }}
+              className="absolute left-3 sm:left-7 z-10 w-10 h-10 rounded-full border border-white/15 hover:border-white/45 text-white/45 hover:text-white flex items-center justify-center transition-all"
+              aria-label="Önceki"
             >
-              <div className="relative w-full" style={{ aspectRatio: '3/4', maxHeight: '85dvh' }}>
+              <ArrowLeft size={16} />
+            </button>
+
+            {/* Image */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={lightboxIndex}
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.16 }}
+                className="relative cursor-grab active:cursor-grabbing"
+                style={{ width: 'min(88vw, 480px)', aspectRatio: '3/4', maxHeight: '88dvh' }}
+                onClick={(e) => e.stopPropagation()}
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.04}
+                onDragEnd={handleLightboxDragEnd}
+              >
                 <Image
-                  src={lightbox.src}
-                  alt={`Deniz Enmutlu tattoo ${lightbox.id}`}
+                  src={WORKS[lightboxIndex].src}
+                  alt={`Deniz Enmutlu tattoo ${WORKS[lightboxIndex].id}`}
                   fill
-                  className="object-contain rounded-lg"
-                  sizes="(max-width: 640px) 90vw, 448px"
+                  className="object-contain rounded-2xl"
+                  sizes="(max-width: 640px) 88vw, 480px"
                   priority
                 />
-              </div>
-              <button
-                onClick={() => setLightbox(null)}
-                className="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-lg hover:bg-[#FFEDFA] transition-colors"
-                aria-label="Kapat"
-              >
-                <X size={16} weight="bold" className="text-[#BE5985]" />
-              </button>
-            </motion.div>
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Close */}
+            <button
+              onClick={() => setLightboxIndex(null)}
+              className="absolute top-4 right-4 w-9 h-9 rounded-full border border-white/15 hover:border-white/45 text-white/45 hover:text-white flex items-center justify-center transition-all"
+              aria-label="Kapat"
+            >
+              <X size={15} />
+            </button>
+
+            {/* Next */}
+            <button
+              onClick={(e) => { e.stopPropagation(); setLightboxIndex(i => i !== null ? (i + 1) % WORKS.length : null); }}
+              className="absolute right-3 sm:right-7 z-10 w-10 h-10 rounded-full border border-white/15 hover:border-white/45 text-white/45 hover:text-white flex items-center justify-center transition-all"
+              aria-label="Sonraki"
+            >
+              <ArrowRight size={16} />
+            </button>
+
+            {/* Counter */}
+            <p className="absolute bottom-5 left-1/2 -translate-x-1/2 text-white/30 text-xs tabular-nums tracking-widest">
+              {String(lightboxIndex + 1).padStart(2, '0')} / {String(WORKS.length).padStart(2, '0')}
+            </p>
           </motion.div>
         )}
       </AnimatePresence>

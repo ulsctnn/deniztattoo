@@ -32,7 +32,7 @@ export default function Footer() {
           {/* Links */}
           <div>
             <p className="text-xs tracking-[0.2em] uppercase text-[#2B2B2B]/50 mb-4">
-              Navigasyon
+              {t.footer.navigation}
             </p>
             <nav className="space-y-3">
               {[
@@ -44,7 +44,7 @@ export default function Footer() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="block text-sm text-[#2B2B2B]/80 hover:text-[#2B2B2B] transition-colors"
+                  className="block text-sm font-semibold text-[#2B2B2B]/80 hover:text-[#2B2B2B] transition-colors"
                 >
                   {link.label}
                 </Link>

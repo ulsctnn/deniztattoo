@@ -2,7 +2,9 @@
 
 import { useRef, useState, useEffect, useCallback } from 'react';
 import { useScroll, useTransform, motion, useMotionValueEvent } from 'framer-motion';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { GlassButton } from '@/components/ui/apple-tahoe-liquid-glass-button';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const FRAME_COUNT = 200;
 
@@ -11,20 +13,22 @@ const frames = Array.from(
   (_, i) => `/frames/frame_${String(i + 1).padStart(3, '0')}.png`
 );
 
-const BUBBLES = [
-  { script: true, text: 'Merhaba, ben Deniz 👋' },
-  { text: 'Fine line ve illüstratif dövme sanatçısıyım. Her çizginin bir anlam taşıdığına inanıyorum.' },
-  { text: 'Antalya\'dan çalışıyor, yılın belirli dönemlerinde Hollanda\'ya seyahat ediyorum ✈️' },
-];
-
-const RIGHT_CARDS = [
-  { label: 'Instagram', value: '@enmutludeniz.ink' },
-  { label: 'Booking TR', value: '27 May – 4 Tem' },
-  { label: 'Booking NL', value: '13 Tem – 1 Ağu' },
-];
-
 export default function HeadScrollSection() {
+  const { t } = useLanguage();
+  const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const BUBBLES = [
+    { script: true, text: t.headSection.greeting },
+    { text: t.headSection.bio1 },
+    { text: t.headSection.bio2 },
+  ];
+
+  const RIGHT_CARDS = [
+    { label: 'Instagram', value: '@enmutludeniz.ink' },
+    { label: t.booking.tr, value: t.booking.trDates },
+    { label: t.booking.nl, value: t.booking.nlDates },
+  ];
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
   const bitmapsRef = useRef<(ImageBitmap | null)[]>(Array(FRAME_COUNT).fill(null));
@@ -159,7 +163,7 @@ export default function HeadScrollSection() {
           className="absolute right-4 sm:right-6 lg:right-[8%] xl:right-[18%] z-10 space-y-3 max-w-[170px] sm:max-w-[210px] lg:max-w-[250px] hidden sm:block"
         >
           <p className="text-[10px] tracking-[0.22em] uppercase text-[#EC7FA9] mb-4 font-medium">
-            Rezervasyon
+            {t.booking.title}
           </p>
           {RIGHT_CARDS.map(({ label, value }) => (
             <div
@@ -172,12 +176,15 @@ export default function HeadScrollSection() {
               <p className="text-sm lg:text-base font-medium text-[#2B2B2B]">{value}</p>
             </div>
           ))}
-          <Link
-            href="/iletisim"
-            className="block text-center text-xs font-medium bg-[#BE5985] text-white px-4 py-2.5 rounded-full hover:bg-[#EC7FA9] transition-colors mt-2"
+          <GlassButton
+            size="sm"
+            glassColor="rgba(190, 89, 133, 0.30)"
+            style={{ '--btn-text-color': 'white' } as React.CSSProperties}
+            className="w-full mt-2"
+            onClick={() => router.push('/iletisim')}
           >
-            Randevu Al →
-          </Link>
+            {t.nav.bookNow} →
+          </GlassButton>
         </motion.div>
 
         {/* Mobile: bottom strip — one-way */}
@@ -192,7 +199,7 @@ export default function HeadScrollSection() {
               <img src="/frames/frame_200.png" alt="Deniz" className="w-full h-full object-cover object-top" />
             </div>
             <div className="bg-white/80 backdrop-blur-sm rounded-[14px] rounded-bl-[4px] px-3 py-2 border border-[#FFB8E0]/40">
-              <p className="font-script text-base text-[#BE5985]">Merhaba, ben Deniz 👋</p>
+              <p className="font-script text-base text-[#BE5985]">{t.headSection.greeting}</p>
             </div>
           </div>
           <div className="flex gap-2">
