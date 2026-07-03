@@ -9,14 +9,14 @@ export default function BookingBanner() {
   const { t } = useLanguage();
 
   return (
-    <section className="relative bg-[#FFB8E0]/40 border-y border-[#FFB8E0]/60 overflow-hidden">
+    <section className="hidden sm:block relative bg-[#FFB8E0]/40 border-y border-[#FFB8E0]/60 overflow-hidden">
       {/* Sticker */}
       <motion.div
         initial={{ scale: 0.85, rotate: -6 }}
         whileInView={{ scale: 1, rotate: -12 }}
         viewport={{ once: true }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="hidden sm:block absolute sm:left-[10%] lg:left-[14%] top-1/2 -translate-y-1/2 w-24 h-24 sm:w-28 sm:h-28 pointer-events-none"
+        className="absolute left-[10%] lg:left-[14%] top-1/2 -translate-y-1/2 w-24 h-24 sm:w-28 sm:h-28 pointer-events-none"
       >
         <Image src="/duyuru.png" alt="" fill className="object-contain" sizes="112px" />
       </motion.div>

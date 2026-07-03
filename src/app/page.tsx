@@ -138,18 +138,11 @@ export default function HomePage() {
                   href="https://www.instagram.com/enmutludeniz.ink/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-xs text-white/70 hover:text-[#FFB8E0] transition-colors"
+                  className="flex items-center gap-2 text-sm font-semibold text-white hover:text-[#FFB8E0] transition-colors"
                   aria-label="Instagram"
                 >
-                  <InstagramLogo size={16} weight="fill" />
+                  <InstagramLogo size={20} weight="fill" />
                   @enmutludeniz.ink
-                </a>
-                <span className="w-px h-4 bg-white/30" />
-                <a
-                  href="tel:+905533659319"
-                  className="text-xs text-white/70 hover:text-[#FFB8E0] transition-colors"
-                >
-                  +90 553 365 9319
                 </a>
               </div>
             </div>

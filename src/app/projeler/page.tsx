@@ -67,6 +67,7 @@ export default function ProjelerPage() {
   const router = useRouter();
   const [current, setCurrent] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [lightboxDir, setLightboxDir] = useState(0);
   const [cardW, setCardW] = useState(260);
   const [cardGap, setCardGap] = useState(20);
   const thumbsRef = useRef<HTMLDivElement>(null);
@@ -90,11 +91,20 @@ export default function ProjelerPage() {
   const next = useCallback(() => setCurrent(c => (c + 1) % WORKS.length), []);
   const goTo = useCallback((i: number) => { markInteraction(); setCurrent(i); }, [markInteraction]);
 
+  const lightboxPrev = useCallback(() => {
+    setLightboxDir(-1);
+    setLightboxIndex(i => i !== null ? (i - 1 + WORKS.length) % WORKS.length : null);
+  }, []);
+  const lightboxNext = useCallback(() => {
+    setLightboxDir(1);
+    setLightboxIndex(i => i !== null ? (i + 1) % WORKS.length : null);
+  }, []);
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (lightboxIndex !== null) {
-        if (e.key === 'ArrowLeft') setLightboxIndex(i => i !== null ? (i - 1 + WORKS.length) % WORKS.length : null);
-        else if (e.key === 'ArrowRight') setLightboxIndex(i => i !== null ? (i + 1) % WORKS.length : null);
+        if (e.key === 'ArrowLeft') lightboxPrev();
+        else if (e.key === 'ArrowRight') lightboxNext();
         else if (e.key === 'Escape') setLightboxIndex(null);
       } else {
         if (e.key === 'ArrowLeft') prev();
@@ -103,7 +113,7 @@ export default function ProjelerPage() {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [lightboxIndex, prev, next, markInteraction]);
+  }, [lightboxIndex, prev, next, markInteraction, lightboxPrev, lightboxNext]);
 
   useEffect(() => {
     document.body.style.overflow = lightboxIndex !== null ? 'hidden' : '';
@@ -142,14 +152,17 @@ export default function ProjelerPage() {
     else prev();
   };
 
+  const lightboxSlideVariants = {
+    enter: (dir: number) => ({ opacity: 0, x: dir >= 0 ? 60 : -60 }),
+    center: { opacity: 1, x: 0 },
+    exit: (dir: number) => ({ opacity: 0, x: dir >= 0 ? -60 : 60 }),
+  };
+
   const handleLightboxDragEnd = (_: unknown, info: PanInfo) => {
     const big = Math.abs(info.offset.x) > 60 || Math.abs(info.velocity.x) > 300;
     if (!big) return;
-    if (info.offset.x < 0 || info.velocity.x < 0) {
-      setLightboxIndex(i => i !== null ? (i + 1) % WORKS.length : null);
-    } else {
-      setLightboxIndex(i => i !== null ? (i - 1 + WORKS.length) % WORKS.length : null);
-    }
+    if (info.offset.x < 0 || info.velocity.x < 0) lightboxNext();
+    else lightboxPrev();
   };
 
   return (
@@ -342,7 +355,7 @@ export default function ProjelerPage() {
           >
             {/* Prev */}
             <button
-              onClick={(e) => { e.stopPropagation(); setLightboxIndex(i => i !== null ? (i - 1 + WORKS.length) % WORKS.length : null); }}
+              onClick={(e) => { e.stopPropagation(); lightboxPrev(); }}
               className="absolute left-3 sm:left-7 z-10 w-10 h-10 rounded-full border border-white/15 hover:border-white/45 text-white/45 hover:text-white flex items-center justify-center transition-all"
               aria-label="Ã–nceki"
             >
@@ -350,31 +363,37 @@ export default function ProjelerPage() {
             </button>
 
             {/* Image */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={lightboxIndex}
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.16 }}
-                className="relative cursor-grab active:cursor-grabbing"
-                style={{ width: 'min(88vw, 480px)', aspectRatio: '3/4', maxHeight: '88dvh' }}
-                onClick={(e) => e.stopPropagation()}
-                drag="x"
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.04}
-                onDragEnd={handleLightboxDragEnd}
-              >
-                <Image
-                  src={WORKS[lightboxIndex].src}
-                  alt={`Deniz Enmutlu tattoo ${WORKS[lightboxIndex].id}`}
-                  fill
-                  className="object-contain rounded-2xl"
-                  sizes="(max-width: 640px) 88vw, 480px"
-                  priority
-                />
-              </motion.div>
-            </AnimatePresence>
+            <div
+              className="relative overflow-hidden"
+              style={{ width: 'min(88vw, 480px)', maxHeight: '88dvh', aspectRatio: '3/4' }}
+            >
+              <AnimatePresence initial={false} custom={lightboxDir}>
+                <motion.div
+                  key={lightboxIndex}
+                  custom={lightboxDir}
+                  variants={lightboxSlideVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ type: 'spring', stiffness: 300, damping: 32, mass: 0.7 }}
+                  className="absolute inset-0 cursor-grab active:cursor-grabbing"
+                  onClick={(e) => e.stopPropagation()}
+                  drag="x"
+                  dragConstraints={{ left: -80, right: 80 }}
+                  dragElastic={0.6}
+                  onDragEnd={handleLightboxDragEnd}
+                >
+                  <Image
+                    src={WORKS[lightboxIndex].src}
+                    alt={`Deniz Enmutlu tattoo ${WORKS[lightboxIndex].id}`}
+                    fill
+                    className="object-contain rounded-2xl pointer-events-none"
+                    sizes="(max-width: 640px) 88vw, 480px"
+                    priority
+                  />
+                </motion.div>
+              </AnimatePresence>
+            </div>
 
             {/* Close */}
             <button
@@ -387,7 +406,7 @@ export default function ProjelerPage() {
 
             {/* Next */}
             <button
-              onClick={(e) => { e.stopPropagation(); setLightboxIndex(i => i !== null ? (i + 1) % WORKS.length : null); }}
+              onClick={(e) => { e.stopPropagation(); lightboxNext(); }}
               className="absolute right-3 sm:right-7 z-10 w-10 h-10 rounded-full border border-white/15 hover:border-white/45 text-white/45 hover:text-white flex items-center justify-center transition-all"
               aria-label="Sonraki"
             >

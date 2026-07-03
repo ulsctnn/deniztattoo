@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useCallback, useState } from 'react';
 import { motion } from 'framer-motion';
-import { InstagramLogo, WhatsappLogo, MapPin, Phone } from '@phosphor-icons/react';
+import { InstagramLogo, WhatsappLogo, MapPin, Phone, CalendarDots } from '@phosphor-icons/react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import MapEmbed from '@/components/MapEmbed';
 import BookingBanner from '@/components/BookingBanner';
@@ -150,15 +150,49 @@ export default function IletisimPage() {
       {/* MAIN CONTENT â€” one tree: mobile-first, lg: switches to full-bleed video overlay */}
       <section className="relative overflow-hidden">
         <div ref={sectionRef} className="relative overflow-hidden">
-          <video
-            ref={videoRef}
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="w-full block h-48 object-cover lg:h-auto lg:object-fill lg:-translate-y-[20%]"
-            src="/contact.mp4"
-          />
+          <div className="relative">
+            <video
+              ref={videoRef}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="w-full block h-auto lg:object-fill lg:-translate-y-[20%]"
+              src="/contact.mp4"
+            />
+
+            {/* Mobile-only booking info overlaid on the video, right side */}
+            <div className="absolute inset-0 sm:hidden flex flex-col items-end justify-center gap-1.5 pr-4 pt-24 pointer-events-none">
+              <div className="flex items-center gap-1.5 bg-black/35 backdrop-blur-sm rounded-full pl-2 pr-3 py-1">
+                <MapPin size={11} weight="fill" className="text-white shrink-0" />
+                <div className="leading-none text-right">
+                  <p className="text-[9px] tracking-[0.12em] uppercase text-white/80 font-medium">
+                    {t.booking.tr}
+                  </p>
+                  <p className="text-[11px] font-semibold text-white mt-0.5">
+                    {t.booking.trDates}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 bg-black/35 backdrop-blur-sm rounded-full pl-2 pr-3 py-1">
+                <MapPin size={11} weight="fill" className="text-white shrink-0" />
+                <div className="leading-none text-right">
+                  <p className="text-[9px] tracking-[0.12em] uppercase text-white/80 font-medium">
+                    {t.booking.nl}
+                  </p>
+                  <p className="text-[11px] font-semibold text-white mt-0.5">
+                    {t.booking.nlDates}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 bg-black/35 backdrop-blur-sm rounded-full px-3 py-1">
+                <CalendarDots size={11} weight="fill" className="text-[#FFB8E0]" />
+                <span className="text-[11px] font-semibold text-white">{t.booking.open}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#EC7FA9] animate-pulse" aria-hidden="true" />
+              </div>
+            </div>
+          </div>
+
           <div className="px-4 py-6 lg:px-0 lg:py-0 lg:absolute lg:inset-0 lg:z-10 lg:flex lg:items-center lg:justify-end lg:pr-8 xl:pr-16">
             <div className="space-y-4 lg:w-full lg:max-w-md">
               <motion.div

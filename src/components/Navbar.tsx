@@ -148,7 +148,13 @@ export default function Navbar() {
                 size="sm"
                 glassColor="rgba(190, 89, 133, 0.30)"
                 style={{ '--btn-text-color': 'white' } as React.CSSProperties}
-                onClick={() => window.open('https://wa.me/905533659319', '_blank', 'noopener,noreferrer')}
+                onClick={() =>
+                  window.open(
+                    `https://wa.me/905533659319?text=${encodeURIComponent(t.nav.bookMessage)}`,
+                    '_blank',
+                    'noopener,noreferrer'
+                  )
+                }
               >
                 {t.nav.bookNow}
               </GlassButton>
@@ -249,7 +255,13 @@ export default function Navbar() {
                 glassColor="rgba(190, 89, 133, 0.28)"
                 style={{ '--btn-text-color': 'white' } as React.CSSProperties}
                 className="w-full"
-                onClick={() => window.open('https://wa.me/905533659319', '_blank', 'noopener,noreferrer')}
+                onClick={() =>
+                  window.open(
+                    `https://wa.me/905533659319?text=${encodeURIComponent(t.nav.bookMessage)}`,
+                    '_blank',
+                    'noopener,noreferrer'
+                  )
+                }
               >
                 {t.nav.bookNow}
               </GlassButton>

@@ -8,6 +8,7 @@ export const translations = {
       projects: 'Projeler',
       contact: 'İletişim',
       bookNow: 'Randevu Al',
+      bookMessage: 'Merhaba Deniz, iyi günler! Websitenizi gördüm ve dövme yaptırmak için randevu almak istiyorum. Uygun olduğunuz bir tarih var mı?',
     },
     hero: {
       tagline: 'Fine Line & İllüstratif Dövme Sanatçısı',
@@ -114,6 +115,7 @@ export const translations = {
       projects: 'Projects',
       contact: 'Contact',
       bookNow: 'Book Now',
+      bookMessage: "Hi Deniz, hope you're doing well! I saw your website and I'd like to book a tattoo appointment. Do you have any availability?",
     },
     hero: {
       tagline: 'Fine Line & Illustrative Tattoo Artist',
@@ -220,6 +222,7 @@ export const translations = {
       projects: 'Projecten',
       contact: 'Contact',
       bookNow: 'Boek nu',
+      bookMessage: 'Hoi Deniz, hoe gaat het! Ik zag je website en wil graag een afspraak maken voor een tattoo. Heb je nog ruimte in je agenda?',
     },
     hero: {
       tagline: 'Fine Line & Illustratief Tattoo Kunstenaar',
