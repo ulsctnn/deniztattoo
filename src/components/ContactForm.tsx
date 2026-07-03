@@ -7,6 +7,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import DateWheelPicker, { WheelDate } from './DateWheelPicker';
 import { GlassButton } from '@/components/ui/apple-tahoe-liquid-glass-button';
 
+type AppointmentType = 'tattoo' | 'consultation';
+
 interface FormState {
   name: string;
   contact: string;
@@ -36,6 +38,7 @@ export default function ContactForm() {
     { value: 'OTHER', label: t.contact.countries.OTHER },
   ];
   const [form, setForm] = useState<FormState>({ name: '', contact: '', idea: '', country: '' });
+  const [appointmentType, setAppointmentType] = useState<AppointmentType>('tattoo');
   const [date, setDate] = useState<WheelDate>(todayDate());
   const [showPicker, setShowPicker] = useState(false);
   const [sent, setSent] = useState(false);
@@ -57,9 +60,12 @@ export default function ContactForm() {
     const countryName = countryLabel.replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu, '').trim();
     const dateStr = `${date.day} ${TR_MONTHS[date.month - 1]} ${date.year}`;
 
+    const appointmentLabel = appointmentType === 'tattoo' ? t.contact.appointmentTattoo : t.contact.appointmentConsultation;
+
     const message = [
       'Merhaba Deniz!',
       '',
+      `Randevu Türü: ${appointmentLabel}`,
       `Ad: ${form.name}`,
       form.contact ? `İletişim: ${form.contact}` : '',
       countryName ? `Ülke: ${countryName}` : '',
@@ -95,6 +101,26 @@ export default function ContactForm() {
           </motion.div>
         ) : (
           <motion.form key="form" onSubmit={handleSubmit} className="space-y-4" noValidate>
+            <div>
+              <p className="text-xs font-medium text-[#6B5A64] mb-2 ml-1">{t.contact.appointmentTypeLabel}</p>
+              <div className="grid grid-cols-2 gap-2">
+                {(['tattoo', 'consultation'] as const).map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => setAppointmentType(type)}
+                    className={`px-3 py-2.5 rounded-xl text-sm font-medium border transition-all ${
+                      appointmentType === type
+                        ? 'bg-[#EC7FA9] border-[#EC7FA9] text-white shadow-sm'
+                        : 'bg-white border-[#FFB8E0] text-[#6B5A64] hover:border-[#EC7FA9]'
+                    }`}
+                  >
+                    {type === 'tattoo' ? t.contact.appointmentTattoo : t.contact.appointmentConsultation}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div>
               <input
                 type="text"

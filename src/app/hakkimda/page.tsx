@@ -195,7 +195,7 @@ export default function HakkimdaPage() {
                 <div className="flex items-center gap-1.5">
                   <MapPin size={14} weight="fill" className="text-[#EC7FA9]" />
                   <div>
-                    <p className="font-display text-2xl text-[#BE5985] tracking-wider">TR Â· NL</p>
+                    <p className="font-display text-2xl text-[#BE5985] tracking-wider">TR · NL</p>
                     <p className="text-xs text-[#6B5A64] mt-0.5 tracking-wide">{t.about.twoLocations}</p>
                   </div>
                 </div>

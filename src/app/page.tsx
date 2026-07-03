@@ -163,11 +163,14 @@ export default function HomePage() {
       {/* 360 HEAD SCROLL */}
       <HeadScrollSection />
 
-      {/* FEATURED WORK â€” swipeable filmstrip, real tattoo photos front and center */}
-      <section className="relative py-16 sm:py-20 overflow-hidden">
-        {/* Shader background */}
-        <div className="absolute inset-0 -z-10 bg-[#FFEDFA]">
-          {mounted && (
+      {/* FEATURED WORK â€” title + filmstrip + button pinned as one unit behind a single shared background */}
+      <FeaturedShowcase
+        items={SHOWCASE_ITEMS}
+        className="bg-[#FFEDFA]"
+        title={t.featured.title}
+        subtitle={t.featured.subtitle}
+        background={
+          mounted && (
             <>
               <MeshGradient
                 width={dims.width}
@@ -182,24 +185,9 @@ export default function HomePage() {
               />
               <div className="absolute inset-0 bg-white/30 pointer-events-none" />
             </>
-          )}
-        </div>
-
-        {/* Header */}
-        <div className="text-center px-4 pb-8 z-10">
-          <h2 className="font-script text-[clamp(2rem,5vw,3.5rem)] text-[#BE5985] leading-tight pb-1">
-            {t.featured.title}
-          </h2>
-          <p className="text-[#6B5A64] text-sm mt-1">{t.featured.subtitle}</p>
-        </div>
-
-        {/* Gallery */}
-        <div className="h-[56svh] md:h-[68vh] z-10 relative">
-          <FeaturedShowcase items={SHOWCASE_ITEMS} />
-        </div>
-
-        {/* View All button */}
-        <div className="text-center pt-8 z-10 relative">
+          )
+        }
+        footer={
           <GlassButton
             size="sm"
             glassColor="rgba(236, 127, 169, 0.20)"
@@ -209,8 +197,8 @@ export default function HomePage() {
             {t.featured.viewAll}
             <ArrowRight size={15} weight="bold" />
           </GlassButton>
-        </div>
-      </section>
+        }
+      />
 
       {/* CONTACT SECTION */}
       <section className="py-6 lg:py-10 bg-white/60 backdrop-blur-sm">

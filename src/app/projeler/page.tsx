@@ -106,6 +106,13 @@ export default function ProjelerPage() {
   }, [lightboxIndex, prev, next, markInteraction]);
 
   useEffect(() => {
+    document.body.style.overflow = lightboxIndex !== null ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [lightboxIndex]);
+
+  useEffect(() => {
     const container = thumbsRef.current;
     if (!container) return;
     const el = container.children[current] as HTMLElement | undefined;
@@ -330,7 +337,7 @@ export default function ProjelerPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 bg-black/96 flex items-center justify-center"
+            className="fixed inset-0 z-[70] bg-black/96 flex items-center justify-center"
             onClick={() => setLightboxIndex(null)}
           >
             {/* Prev */}

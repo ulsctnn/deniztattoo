@@ -49,6 +49,9 @@ export const translations = {
       countryPlaceholder: '🌍 Ülke seç',
       whatsappCta: 'WhatsApp ile Yaz',
       phoneLabel: 'Telefon',
+      appointmentTypeLabel: 'Randevu Türü',
+      appointmentTattoo: 'Dövme Randevusu',
+      appointmentConsultation: 'Ön Görüşme Randevusu',
       countries: {
         TR: '🇹🇷 Türkiye',
         NL: '🇳🇱 Hollanda',
@@ -152,6 +155,9 @@ export const translations = {
       countryPlaceholder: '🌍 Select country',
       whatsappCta: 'Message on WhatsApp',
       phoneLabel: 'Phone',
+      appointmentTypeLabel: 'Appointment Type',
+      appointmentTattoo: 'Tattoo Appointment',
+      appointmentConsultation: 'Consultation Appointment',
       countries: {
         TR: '🇹🇷 Turkey',
         NL: '🇳🇱 Netherlands',
@@ -255,6 +261,9 @@ export const translations = {
       countryPlaceholder: '🌍 Selecteer land',
       whatsappCta: 'Stuur via WhatsApp',
       phoneLabel: 'Telefoon',
+      appointmentTypeLabel: 'Type afspraak',
+      appointmentTattoo: 'Tattoo-afspraak',
+      appointmentConsultation: 'Kennismakingsafspraak',
       countries: {
         TR: '🇹🇷 Turkije',
         NL: '🇳🇱 Nederland',

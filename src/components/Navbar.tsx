@@ -74,7 +74,7 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-300 ${
           scrolled
             ? 'bg-[#FFEDFA]/95 backdrop-blur-sm shadow-sm shadow-[#EC7FA9]/10'
             : 'bg-transparent'
@@ -196,18 +196,31 @@ export default function Navbar() {
 
       {/* Mobile menu overlay â€” rendered via portal straight to <body> so no
           ancestor (transform/filter/backdrop-filter) can ever hijack its
-          `fixed` containing block or sit in front of it. */}
+          `fixed` containing block or sit in front of it. Header stays above
+          (z-[60]) so the hamburger/X toggle remains visible and tappable
+          as the close affordance; a dimmed backdrop below the panel also
+          closes the menu on tap. */}
       {mounted && menuOpen &&
         createPortal(
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-[55] bg-[#FFEDFA] flex flex-col pt-20 pb-10 px-6 lg:hidden"
-            role="dialog"
-            aria-modal="true"
-          >
-            <nav className="flex flex-col gap-6 mt-8" aria-label="Mobil Navigasyon">
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="fixed inset-0 top-16 z-[54] bg-black/30 lg:hidden"
+              onClick={closeMenu}
+              aria-hidden="true"
+            />
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed top-16 left-0 right-0 z-[55] max-h-[calc(100vh-4rem)] overflow-y-auto bg-[#FFEDFA] rounded-b-3xl shadow-xl shadow-black/10 flex flex-col pt-6 pb-10 px-6 lg:hidden"
+              role="dialog"
+              aria-modal="true"
+            >
+            <nav className="flex flex-col gap-6" aria-label="Mobil Navigasyon">
               {navLinks.map((link, i) => (
                 <motion.div
                   key={link.href}
@@ -230,7 +243,7 @@ export default function Navbar() {
               ))}
             </nav>
 
-            <div className="mt-auto">
+            <div className="mt-8">
               <GlassButton
                 size="default"
                 glassColor="rgba(190, 89, 133, 0.28)"
@@ -240,11 +253,9 @@ export default function Navbar() {
               >
                 {t.nav.bookNow}
               </GlassButton>
-              <p className="text-center text-sm text-[#6B5A64] mt-4">
-                +90 553 365 9319
-              </p>
             </div>
-          </motion.div>,
+            </motion.div>
+          </>,
           document.body
         )}
     </>

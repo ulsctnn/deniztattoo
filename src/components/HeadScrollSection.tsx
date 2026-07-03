@@ -282,14 +282,34 @@ export default function HeadScrollSection() {
           </GlassButton>
         </motion.div>
 
-        {/* Mobile: bottom strip — always visible */}
+        {/* Mobile: bottom strip — bubbles reveal progressively with scroll, same as desktop */}
         <div className="absolute bottom-4 left-0 right-0 px-4 sm:hidden">
           <div className="flex items-end gap-2 mb-2">
-            <div className="w-7 h-7 rounded-full overflow-hidden bg-[#FFB8E0] shrink-0">
-              <img src="/frames/frame_200.png" alt="Deniz" className="w-full h-full object-cover object-top" />
-            </div>
-            <div className="bg-white/80 backdrop-blur-sm rounded-[14px] rounded-bl-[4px] px-3 py-2 border border-[#FFB8E0]/40">
-              <p className="font-script text-base text-[#BE5985] leading-snug pb-0.5">{t.headSection.greeting}</p>
+            {bubble1 && (
+              <div className="w-7 h-7 rounded-full overflow-hidden bg-[#FFB8E0] shrink-0">
+                <img src="/frames/frame_200.png" alt="Deniz" className="w-full h-full object-cover object-top" />
+              </div>
+            )}
+            <div className="flex flex-col gap-1.5">
+              {[bubble1, bubble2, bubble3].map((shown, i) =>
+                shown ? (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, y: 10, scale: 0.92 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                    className="bg-white/80 backdrop-blur-sm rounded-[14px] rounded-bl-[4px] px-3 py-2 border border-[#FFB8E0]/40"
+                  >
+                    {i === 0 ? (
+                      <p className="font-script text-base text-[#BE5985] leading-snug pb-0.5">
+                        {BUBBLES[0].text}
+                      </p>
+                    ) : (
+                      <p className="text-xs text-[#2B2B2B] leading-relaxed">{BUBBLES[i].text}</p>
+                    )}
+                  </motion.div>
+                ) : null
+              )}
             </div>
           </div>
           <div className="flex gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none' }}>
