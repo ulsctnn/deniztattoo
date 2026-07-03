@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { List, X } from '@phosphor-icons/react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Locale } from '@/lib/i18n';
@@ -21,6 +22,11 @@ export default function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const sentinel = document.createElement('div');
@@ -45,6 +51,13 @@ export default function Navbar() {
     setMenuOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [menuOpen]);
+
   const navLinks = [
     { href: '/', label: t.nav.home },
     { href: '/hakkimda', label: t.nav.about },
@@ -54,6 +67,9 @@ export default function Navbar() {
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);
+
+  const toggleMenu = () => setMenuOpen((v) => !v);
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <>
@@ -108,6 +124,7 @@ export default function Navbar() {
                 {LOCALES.map((loc, i) => (
                   <span key={loc.code} className="flex items-center">
                     <button
+                      type="button"
                       onClick={() => setLocale(loc.code)}
                       className={`text-xs font-medium tracking-wider px-1 py-0.5 transition-colors ${
                         locale === loc.code
@@ -138,18 +155,21 @@ export default function Navbar() {
             </div>
 
             {/* Mobile: lang + hamburger */}
-            <div className="flex lg:hidden items-center gap-3">
-              <div className="flex items-center gap-1">
+            <div className="flex lg:hidden items-center gap-1">
+              <div className="flex items-center">
                 {LOCALES.map((loc, i) => (
                   <span key={loc.code} className="flex items-center">
                     <button
+                      type="button"
                       onClick={() => setLocale(loc.code)}
-                      className={`text-xs font-medium px-1 transition-colors ${
+                      style={{ touchAction: 'manipulation' }}
+                      className={`text-xs font-medium px-1.5 min-h-[44px] min-w-[32px] flex items-center justify-center transition-colors ${
                         locale === loc.code
                           ? 'text-[#BE5985] font-semibold'
                           : 'text-[#6B5A64]'
                       }`}
                       aria-label={`Dil: ${loc.label}`}
+                      aria-pressed={locale === loc.code}
                     >
                       {loc.label}
                     </button>
@@ -160,8 +180,10 @@ export default function Navbar() {
                 ))}
               </div>
               <button
-                onClick={() => setMenuOpen(!menuOpen)}
-                className="p-2 text-[#2B2B2B] hover:text-[#EC7FA9] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+                type="button"
+                onClick={toggleMenu}
+                style={{ touchAction: 'manipulation' }}
+                className="relative z-[60] p-2 text-[#2B2B2B] hover:text-[#EC7FA9] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                 aria-label={menuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
                 aria-expanded={menuOpen}
               >
@@ -172,15 +194,18 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile menu overlay */}
-      <AnimatePresence>
-        {menuOpen && (
+      {/* Mobile menu overlay â€” rendered via portal straight to <body> so no
+          ancestor (transform/filter/backdrop-filter) can ever hijack its
+          `fixed` containing block or sit in front of it. */}
+      {mounted && menuOpen &&
+        createPortal(
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-40 bg-[#FFEDFA] flex flex-col pt-20 pb-10 px-6 lg:hidden"
+            className="fixed inset-0 z-[55] bg-[#FFEDFA] flex flex-col pt-20 pb-10 px-6 lg:hidden"
+            role="dialog"
+            aria-modal="true"
           >
             <nav className="flex flex-col gap-6 mt-8" aria-label="Mobil Navigasyon">
               {navLinks.map((link, i) => (
@@ -192,6 +217,7 @@ export default function Navbar() {
                 >
                   <Link
                     href={link.href}
+                    onClick={closeMenu}
                     className={`block text-4xl font-script transition-colors leading-tight pb-1 ${
                       isActive(link.href)
                         ? 'text-[#BE5985]'
@@ -218,9 +244,9 @@ export default function Navbar() {
                 +90 553 365 9319
               </p>
             </div>
-          </motion.div>
+          </motion.div>,
+          document.body
         )}
-      </AnimatePresence>
     </>
   );
 }
