@@ -312,16 +312,25 @@ export default function HeadScrollSection() {
               )}
             </div>
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none' }}>
-            {RIGHT_CARDS.map(({ label, value }) => (
-              <div
-                key={label}
-                className="shrink-0 bg-white/70 backdrop-blur-sm rounded-xl p-2 border border-[#FFB8E0]/60 min-w-[90px]"
-              >
-                <p className="text-[8px] tracking-widest uppercase text-[#EC7FA9] mb-0.5">{label}</p>
-                <p className="text-[9px] font-medium text-[#2B2B2B] leading-snug">{value}</p>
-              </div>
-            ))}
+          <div className="overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none' }}>
+            <div className="flex items-center gap-2 w-max mx-auto translate-x-[13px]">
+              {[RIGHT_CARDS[1], RIGHT_CARDS[0], RIGHT_CARDS[2]].map(({ label, value }) => {
+                const insta = label === 'Instagram';
+                return (
+                  <div
+                    key={label}
+                    className={
+                      insta
+                        ? 'shrink-0 bg-[#EC7FA9] rounded-xl p-2.5 border border-[#BE5985]/40 min-w-[100px] shadow-lg shadow-[#EC7FA9]/40'
+                        : 'shrink-0 bg-white/70 backdrop-blur-sm rounded-xl p-2 border border-[#FFB8E0]/60 min-w-[90px]'
+                    }
+                  >
+                    <p className={`text-[8px] tracking-widest uppercase mb-0.5 ${insta ? 'text-white/90' : 'text-[#EC7FA9]'}`}>{label}</p>
+                    <p className={`text-[9px] font-medium leading-snug ${insta ? 'text-white' : 'text-[#2B2B2B]'}`}>{value}</p>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
 

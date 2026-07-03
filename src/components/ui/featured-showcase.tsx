@@ -64,7 +64,7 @@ export function FeaturedShowcase({
       className={cn('relative', className)}
       style={{ height: `calc(100svh + ${runwayVh}vh)` }}
     >
-      <div className="sticky top-0 h-[100svh] overflow-hidden flex flex-col items-center justify-center">
+      <div className="sticky top-0 h-[100svh] overflow-hidden flex flex-col items-center justify-between pt-[13svh] pb-[9svh] sm:justify-center sm:pt-0 sm:pb-0">
         {background && <div className="absolute inset-0 -z-10">{background}</div>}
 
         <div className="text-center px-4 pb-5 sm:pb-6 shrink-0">

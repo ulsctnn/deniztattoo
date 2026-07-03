@@ -87,12 +87,17 @@ export default function HomePage() {
                 transition={{ duration: 0.7, delay: 0.1 }}
                 className="mb-6"
               >
-                <span className="font-script text-[clamp(4rem,12vw,8rem)] text-[#FFB8E0] leading-[0.9] block pb-1">
-                  Deniz
-                </span>
-                <span className="font-display text-[clamp(2.5rem,8vw,5.5rem)] text-white leading-none tracking-[0.05em] block">
-                  ENMUTLU
-                </span>
+                <h1>
+                  <span className="font-script text-[clamp(4rem,12vw,8rem)] text-[#FFB8E0] leading-[0.9] block pb-1">
+                    Deniz
+                  </span>
+                  <span className="font-display text-[clamp(2.5rem,8vw,5.5rem)] text-white leading-none tracking-[0.05em] block">
+                    ENMUTLU
+                  </span>
+                  <span className="sr-only">
+                    — Antalya Dövme Sanatçısı, Fine Line & Illustrative Tattoo
+                  </span>
+                </h1>
               </motion.div>
 
               <motion.p
