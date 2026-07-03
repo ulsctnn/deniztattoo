@@ -7,11 +7,41 @@ import { GlassButton } from '@/components/ui/apple-tahoe-liquid-glass-button';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const FRAME_COUNT = 200;
+const CONCURRENCY = 6;
 
-const frames = Array.from(
+const originalFrames = Array.from(
   { length: FRAME_COUNT },
   (_, i) => `/frames/frame_${String(i + 1).padStart(3, '0')}.png`
 );
+
+// Mobile: route through Next's image optimizer so each frame ships as a small
+// resized/compressed asset instead of the full ~400KB desktop PNG.
+function mobileFrameSrc(i: number) {
+  return `/_next/image?url=${encodeURIComponent(originalFrames[i])}&w=384&q=65`;
+}
+
+// Coarse-to-fine load order: frame 0 first, then a sparse sweep for early
+// scrub coverage, then everything else — so the scrub never hits a totally
+// empty gap even before all 200 frames finish downloading.
+function buildLoadOrder(count: number) {
+  const order: number[] = [0];
+  const seen = new Set([0]);
+  for (let step = 32; step >= 4; step /= 2) {
+    for (let i = 0; i < count; i += step) {
+      if (!seen.has(i)) {
+        seen.add(i);
+        order.push(i);
+      }
+    }
+  }
+  for (let i = 0; i < count; i++) {
+    if (!seen.has(i)) {
+      seen.add(i);
+      order.push(i);
+    }
+  }
+  return order;
+}
 
 export default function HeadScrollSection() {
   const { t } = useLanguage();
@@ -29,53 +59,118 @@ export default function HeadScrollSection() {
     { label: t.booking.tr, value: t.booking.trDates },
     { label: t.booking.nl, value: t.booking.nlDates },
   ];
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
-  const bitmapsRef = useRef<(ImageBitmap | null)[]>(Array(FRAME_COUNT).fill(null));
+  const bitmapsRef = useRef<(ImageBitmap | HTMLImageElement | null)[]>(Array(FRAME_COUNT).fill(null));
 
   const [bubble1, setBubble1] = useState(false);
   const [bubble2, setBubble2] = useState(false);
   const [bubble3, setBubble3] = useState(false);
   const [rightShown, setRightShown] = useState(false);
-  const leftShown = bubble1;
+  const [isMobile, setIsMobile] = useState(false);
+  const [inView, setInView] = useState(false);
 
-  // Cache 2d context once
+  const canvasW = isMobile ? 384 : 720;
+  const canvasH = isMobile ? 512 : 960;
+
+  // Track viewport tier — mobile frames are fetched pre-optimized/smaller.
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    setIsMobile(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Cache 2d context whenever canvas dims (mobile/desktop) change
   useEffect(() => {
     if (canvasRef.current) {
       ctxRef.current = canvasRef.current.getContext('2d');
     }
-  }, []);
+  }, [canvasW, canvasH]);
 
-  // Pre-decode all frames into ImageBitmap — zero decode cost at draw time
+  // Don't start pulling 200 frames until the section is about to enter view —
+  // keeps the hero/nav responsive on first load instead of competing for
+  // bandwidth and main-thread time immediately on mount.
   useEffect(() => {
-    frames.forEach(async (src, i) => {
-      try {
-        const res = await fetch(src);
-        const blob = await res.blob();
-        const bmp = await createImageBitmap(blob);
-        bitmapsRef.current[i] = bmp;
-        if (i === 0) {
-          const canvas = canvasRef.current;
-          const ctx = ctxRef.current;
-          if (canvas && ctx) {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-          }
+    const el = containerRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          io.disconnect();
         }
-      } catch {
-        // fallback: browser will serve from HTTP cache
-      }
-    });
+      },
+      { rootMargin: '100% 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   const drawFrame = useCallback((idx: number) => {
     const canvas = canvasRef.current;
     const ctx = ctxRef.current;
-    const bmp = bitmapsRef.current[idx];
-    if (!canvas || !ctx || !bmp) return;
+    if (!canvas || !ctx) return;
+    let bmp = bitmapsRef.current[idx];
+    // Nearest-loaded fallback so the canvas is never blank mid-scrub while
+    // the exact frame is still in flight.
+    for (let d = 1; d <= 20 && !bmp; d++) {
+      bmp = bitmapsRef.current[idx - d] || bitmapsRef.current[idx + d] || null;
+    }
+    if (!bmp) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp as CanvasImageSource, 0, 0, canvas.width, canvas.height);
   }, []);
+
+  // Concurrency-limited loader — max 6 in-flight requests, aborts cleanly on
+  // unmount/tier change instead of leaving 200 dangling fetches.
+  useEffect(() => {
+    if (!inView) return;
+    bitmapsRef.current = Array(FRAME_COUNT).fill(null);
+
+    const controller = new AbortController();
+    const order = buildLoadOrder(FRAME_COUNT);
+    let cancelled = false;
+    let cursor = 0;
+
+    const loadOne = async (i: number) => {
+      const src = isMobile ? mobileFrameSrc(i) : originalFrames[i];
+      try {
+        const res = await fetch(src, { signal: controller.signal });
+        const blob = await res.blob();
+        const bmp =
+          typeof createImageBitmap !== 'undefined'
+            ? await createImageBitmap(blob)
+            : await new Promise<HTMLImageElement>((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = URL.createObjectURL(blob);
+              });
+        if (cancelled) return;
+        bitmapsRef.current[i] = bmp;
+        if (i === 0) drawFrame(0);
+      } catch {
+        // aborted or failed — nearest-frame fallback in drawFrame covers the gap
+      }
+    };
+
+    const worker = async () => {
+      while (cursor < order.length && !cancelled) {
+        const i = order[cursor++];
+        await loadOne(i);
+      }
+    };
+
+    Promise.all(Array.from({ length: CONCURRENCY }, worker));
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [inView, isMobile, drawFrame]);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -97,7 +192,7 @@ export default function HeadScrollSection() {
 
   return (
     <div ref={containerRef} className="relative h-[300vh]">
-      <div className="sticky top-0 h-screen flex items-center justify-center overflow-hidden bg-[#FFEDFA]">
+      <div className="sticky top-0 h-[100svh] flex items-center justify-center overflow-hidden bg-[#FFEDFA]">
 
         {/* Radial glow */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -143,14 +238,14 @@ export default function HeadScrollSection() {
         {/* Head frames — canvas, ImageBitmap pre-decoded, zero-cost drawImage */}
         <motion.div
           style={{ scale: videoScale }}
-          className="relative flex items-center justify-center z-0"
+          className="relative flex items-center justify-center z-0 pb-28 sm:pb-0"
         >
           <canvas
             ref={canvasRef}
-            width={720}
-            height={960}
+            width={canvasW}
+            height={canvasH}
             aria-hidden="true"
-            className="h-[60vh] sm:h-[70vh] lg:h-[80vh] w-auto select-none"
+            className="block h-[52svh] sm:h-[70vh] lg:h-[80vh] w-auto max-w-full select-none"
             style={{ pointerEvents: 'none' }}
           />
         </motion.div>
@@ -187,22 +282,17 @@ export default function HeadScrollSection() {
           </GlassButton>
         </motion.div>
 
-        {/* Mobile: bottom strip — one-way */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={leftShown ? { opacity: 1 } : { opacity: 0 }}
-          transition={cardTransition}
-          className="absolute bottom-6 left-0 right-0 px-4 sm:hidden"
-        >
+        {/* Mobile: bottom strip — always visible */}
+        <div className="absolute bottom-4 left-0 right-0 px-4 sm:hidden">
           <div className="flex items-end gap-2 mb-2">
             <div className="w-7 h-7 rounded-full overflow-hidden bg-[#FFB8E0] shrink-0">
               <img src="/frames/frame_200.png" alt="Deniz" className="w-full h-full object-cover object-top" />
             </div>
             <div className="bg-white/80 backdrop-blur-sm rounded-[14px] rounded-bl-[4px] px-3 py-2 border border-[#FFB8E0]/40">
-              <p className="font-script text-base text-[#BE5985]">{t.headSection.greeting}</p>
+              <p className="font-script text-base text-[#BE5985] leading-snug pb-0.5">{t.headSection.greeting}</p>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none' }}>
             {RIGHT_CARDS.map(({ label, value }) => (
               <div
                 key={label}
@@ -213,7 +303,7 @@ export default function HeadScrollSection() {
               </div>
             ))}
           </div>
-        </motion.div>
+        </div>
 
       </div>
     </div>

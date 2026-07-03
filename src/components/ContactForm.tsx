@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PaperPlaneTilt, CheckCircle } from '@phosphor-icons/react';
+import { PaperPlaneTilt, CheckCircle, CaretDown } from '@phosphor-icons/react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import DateWheelPicker, { WheelDate } from './DateWheelPicker';
 import { GlassButton } from '@/components/ui/apple-tahoe-liquid-glass-button';
@@ -70,8 +70,10 @@ export default function ContactForm() {
     ].filter(Boolean).join('\n');
 
     const url = `https://wa.me/905533659319?text=${encodeURIComponent(message)}`;
+    // Open synchronously within the click's user-gesture context — a delayed
+    // window.open (e.g. via setTimeout) gets popup-blocked on iOS Safari.
+    window.open(url, '_blank', 'noopener,noreferrer');
     setSent(true);
-    setTimeout(() => window.open(url, '_blank', 'noopener,noreferrer'), 600);
   };
 
   const inputBase =
@@ -114,17 +116,22 @@ export default function ContactForm() {
               />
             </div>
 
-            <div>
+            <div className="relative">
               <select
                 value={form.country}
                 onChange={(e) => setForm((f) => ({ ...f, country: e.target.value }))}
-                className={`${inputBase} border-[#FFB8E0] appearance-none cursor-pointer`}
+                className={`${inputBase} border-[#FFB8E0] appearance-none cursor-pointer pr-10`}
               >
                 <option value="" disabled>{t.contact.countryPlaceholder}</option>
                 {COUNTRIES.map((c) => (
                   <option key={c.value} value={c.value}>{c.label}</option>
                 ))}
               </select>
+              <CaretDown
+                size={14}
+                weight="bold"
+                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#6B5A64]/60"
+              />
             </div>
 
             <div>

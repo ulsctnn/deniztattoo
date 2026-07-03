@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useRef, useEffect, useCallback, useState } from 'react';
 import { motion } from 'framer-motion';
@@ -22,13 +22,18 @@ export default function IletisimPage() {
   const [mounted, setMounted] = useState(false);
   const [headerDims, setHeaderDims] = useState({ width: 1920, height: 400 });
   const headerRef = useRef<HTMLElement>(null);
-  const sectionRef = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const applyCrop = useCallback(() => {
     const v = videoRef.current;
     const s = sectionRef.current;
-    if (!v || !s || !v.videoWidth) return;
+    if (!v || !s) return;
+    // Desktop: JS-cropped full-bleed video. Mobile: fixed-height banner via CSS only.
+    if (window.innerWidth < 1024 || !v.videoWidth) {
+      s.style.height = '';
+      return;
+    }
     const renderedH = s.offsetWidth * (v.videoHeight / v.videoWidth);
     s.style.height = `${renderedH * 0.6}px`;
   }, []);
@@ -94,7 +99,7 @@ export default function IletisimPage() {
   return (
     <>
       {/* HEADER */}
-      <section ref={headerRef} className="relative pt-28 pb-12 lg:pt-36 lg:pb-16 overflow-hidden">
+      <section ref={headerRef} className="relative pt-28 pb-12 lg:pt-36 lg:pb-16 overflow-hidden bg-[#FFEDFA]">
         {mounted && (
           <>
             <MeshGradient
@@ -142,82 +147,80 @@ export default function IletisimPage() {
       {/* BOOKING BANNER */}
       <BookingBanner />
 
-      {/* MAIN CONTENT — video background, 10% top+bottom crop */}
-      <section ref={sectionRef} className="relative overflow-hidden">
-        <video
-          ref={videoRef}
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="w-full block"
-          style={{ transform: 'translateY(-20%)' }}
-          src="/contact.mp4"
-        />
-
-        {/* sağ yarıda içerik */}
-        <div className="absolute inset-0 z-10 flex items-center justify-end pr-8 lg:pr-16 xl:pr-24">
-          <div className="w-full max-w-md space-y-4">
-            {/* Contact info */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="grid grid-cols-2 gap-3"
-            >
-              {contactItems.map(({ icon: Icon, label, value, href, external }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noopener noreferrer' : undefined}
-                  className="flex items-start gap-3 p-3 bg-white/80 rounded-xl border border-[#FFB8E0]/60 hover:border-[#EC7FA9]/60 transition-colors group"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-[#FFB8E0]/40 flex items-center justify-center shrink-0 group-hover:bg-[#EC7FA9]/20 transition-colors">
-                    <Icon size={16} weight="fill" className="text-[#BE5985]" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs text-[#6B5A64] mb-0.5">{label}</p>
-                    <p className="text-xs font-medium text-[#2B2B2B] group-hover:text-[#EC7FA9] transition-colors truncate">
-                      {value}
-                    </p>
-                  </div>
-                </a>
-              ))}
-            </motion.div>
-
-            {/* Map */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-            >
-              <p className="text-xs tracking-[0.15em] uppercase text-[#BE5985] font-medium mb-2">
-                {t.contact.studio}
-              </p>
-              <MapEmbed />
-              <p className="text-xs text-[#6B5A64] mt-1">{t.contact.address}</p>
-            </motion.div>
-
-            {/* WhatsApp CTA */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-            >
-              <a
-                href="https://wa.me/905533659319"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full bg-[#25D366] text-white font-medium py-3 rounded-full hover:bg-[#20BA5A] transition-colors text-sm"
+      {/* MAIN CONTENT â€” one tree: mobile-first, lg: switches to full-bleed video overlay */}
+      <section className="relative overflow-hidden">
+        <div ref={sectionRef} className="relative overflow-hidden">
+          <video
+            ref={videoRef}
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="w-full block h-48 object-cover lg:h-auto lg:object-fill lg:-translate-y-[20%]"
+            src="/contact.mp4"
+          />
+          <div className="px-4 py-6 lg:px-0 lg:py-0 lg:absolute lg:inset-0 lg:z-10 lg:flex lg:items-center lg:justify-end lg:pr-8 xl:pr-16">
+            <div className="space-y-4 lg:w-full lg:max-w-md">
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+                className="grid grid-cols-2 gap-3"
               >
-                <WhatsappLogo size={18} weight="fill" />
-                {t.contact.whatsappCta}
-              </a>
-            </motion.div>
+                {contactItems.map(({ icon: Icon, label, value, href, external }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target={external ? '_blank' : undefined}
+                    rel={external ? 'noopener noreferrer' : undefined}
+                    className="flex items-start gap-3 p-3 bg-white/80 rounded-xl border border-[#FFB8E0]/60 hover:border-[#EC7FA9]/60 active:border-[#EC7FA9]/60 transition-colors group"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-[#FFB8E0]/40 flex items-center justify-center shrink-0 group-hover:bg-[#EC7FA9]/20 transition-colors">
+                      <Icon size={16} weight="fill" className="text-[#BE5985]" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs text-[#6B5A64] mb-0.5">{label}</p>
+                      <p className="text-xs font-medium text-[#2B2B2B] group-hover:text-[#EC7FA9] transition-colors truncate">
+                        {value}
+                      </p>
+                    </div>
+                  </a>
+                ))}
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.18 }}
+              >
+                <p className="text-xs tracking-[0.15em] uppercase text-[#BE5985] font-medium mb-2">
+                  {t.contact.studio}
+                </p>
+                <MapEmbed />
+                <p className="text-xs text-[#6B5A64] mt-1">{t.contact.address}</p>
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.26 }}
+              >
+                <a
+                  href="https://wa.me/905533659319"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 w-full bg-[#25D366] text-white font-medium py-3 rounded-full hover:bg-[#20BA5A] active:bg-[#20BA5A] transition-colors text-sm"
+                >
+                  <WhatsappLogo size={18} weight="fill" />
+                  {t.contact.whatsappCta}
+                </a>
+              </motion.div>
+            </div>
           </div>
         </div>
       </section>
     </>
   );
 }
+

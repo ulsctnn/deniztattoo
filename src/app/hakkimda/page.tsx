@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
@@ -50,12 +50,12 @@ export default function HakkimdaPage() {
 
   return (
     <>
-      {/* ═══════════════════════════════════════════════════
-          HERO — Full-viewport editorial split layout
-      ═══════════════════════════════════════════════════ */}
-      <section className="relative h-[90svh] flex items-end overflow-hidden">
+      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+          HERO â€” Full-viewport editorial split layout
+      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+      <section className="relative min-h-[90svh] flex items-end overflow-hidden">
 
-        {/* DEPTH 0 — shader background */}
+        {/* DEPTH 0 â€” shader background */}
         <div className="absolute inset-0" aria-hidden="true">
           {mounted ? (
             <MeshGradient
@@ -74,16 +74,16 @@ export default function HakkimdaPage() {
           )}
         </div>
 
-        {/* DEPTH 1 — ambient glow */}
+        {/* DEPTH 1 â€” ambient glow */}
         <motion.div
-          initial={{ opacity: 0 }}
+          initial={{ opacity: 1 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 2, delay: 0.4 }}
           className="absolute left-[-5%] bottom-[5%] w-[30%] h-[40%] rounded-full bg-[#EC7FA9]/10 blur-[70px] pointer-events-none"
           aria-hidden="true"
         />
 
-        {/* DEPTH 1 — decorative rings */}
+        {/* DEPTH 1 â€” decorative rings */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
@@ -98,7 +98,7 @@ export default function HakkimdaPage() {
             className="absolute -top-[5%] -left-[2%] w-[24vw] h-[24vw] rounded-full border border-[#EC7FA9]/12"
           />
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={{ opacity: 1 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 1.5, delay: 0.8 }}
             className="absolute bottom-[15%] right-[2%] w-[18vw] h-[18vw] rounded-full border border-[#FFB8E0]/30"
@@ -108,8 +108,8 @@ export default function HakkimdaPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-end w-full">
 
-            {/* ─── LEFT: Typography — DEPTH 4 ─── */}
-            <div className="relative z-10 pb-10">
+            {/* â”€â”€â”€ LEFT: Typography â€” DEPTH 4 â”€â”€â”€ */}
+            <div className="relative z-10 pb-10 pt-24 lg:pt-0">
 
               {/* Eyebrow with line */}
               <motion.div
@@ -124,11 +124,11 @@ export default function HakkimdaPage() {
                 </span>
               </motion.div>
 
-              {/* Name — MASSIVE, word-clip entrance */}
+              {/* Name â€” MASSIVE, word-clip entrance */}
               <div className="mb-1">
-                <div className="overflow-hidden pb-2">
+                <div className="pb-2">
                   <motion.h1
-                    initial={{ y: '105%' }}
+                    initial={{ y: 20 }}
                     animate={{ y: 0 }}
                     transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
                     className="font-script text-[clamp(3.2rem,8vw,6.5rem)] text-[#BE5985] leading-none"
@@ -136,9 +136,9 @@ export default function HakkimdaPage() {
                     Deniz
                   </motion.h1>
                 </div>
-                <div className="overflow-hidden pb-2 pl-6 sm:pl-10 lg:pl-14">
+                <div className="pb-2 pl-6 sm:pl-10 lg:pl-14">
                   <motion.h1
-                    initial={{ y: '105%' }}
+                    initial={{ y: 20 }}
                     animate={{ y: 0 }}
                     transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1], delay: 0.38 }}
                     className="font-script text-[clamp(2.6rem,6.5vw,5.2rem)] text-[#BE5985] leading-none"
@@ -150,8 +150,8 @@ export default function HakkimdaPage() {
 
               {/* Divider */}
               <motion.div
-                initial={{ scaleX: 0, opacity: 0 }}
-                animate={{ scaleX: 1, opacity: 1 }}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
                 transition={{ duration: 0.9, delay: 0.58, ease: 'easeOut' }}
                 className="flex items-center gap-3 my-3 origin-left"
               >
@@ -195,7 +195,7 @@ export default function HakkimdaPage() {
                 <div className="flex items-center gap-1.5">
                   <MapPin size={14} weight="fill" className="text-[#EC7FA9]" />
                   <div>
-                    <p className="font-display text-2xl text-[#BE5985] tracking-wider">TR · NL</p>
+                    <p className="font-display text-2xl text-[#BE5985] tracking-wider">TR Â· NL</p>
                     <p className="text-xs text-[#6B5A64] mt-0.5 tracking-wide">{t.about.twoLocations}</p>
                   </div>
                 </div>
@@ -226,7 +226,7 @@ export default function HakkimdaPage() {
               </motion.div>
             </div>
 
-            {/* ─── RIGHT: Photo sticker ─── */}
+            {/* â”€â”€â”€ RIGHT: Photo sticker â”€â”€â”€ */}
             <motion.div
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
@@ -244,6 +244,23 @@ export default function HakkimdaPage() {
               />
             </motion.div>
           </div>
+
+          {/* Mobile/tablet: photo below the text, bottom-anchored */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+            className="relative lg:hidden mt-4 h-[38svh] flex justify-center"
+          >
+            <Image
+              src="/hakkimda2.png"
+              alt="Deniz Enmutlu"
+              width={900}
+              height={1350}
+              className="object-contain object-bottom h-full w-auto max-w-full"
+              sizes="80vw"
+            />
+          </motion.div>
         </div>
 
       </section>
@@ -252,7 +269,7 @@ export default function HakkimdaPage() {
       <BookingBanner />
 
       {/* SPECIALTIES */}
-      <section className="py-20 lg:py-28">
+      <section className="py-14 sm:py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.h2
             initial={{ opacity: 0, y: 16 }}
@@ -288,7 +305,7 @@ export default function HakkimdaPage() {
       </section>
 
       {/* PROCESS */}
-      <section className="py-20 lg:py-28 bg-[#FFB8E0]">
+      <section className="py-14 sm:py-20 lg:py-28 bg-[#FFB8E0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.h2
             initial={{ opacity: 0, y: 16 }}
@@ -363,3 +380,4 @@ export default function HakkimdaPage() {
     </>
   );
 }
+

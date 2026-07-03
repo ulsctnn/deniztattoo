@@ -12,11 +12,11 @@ export default function BookingBanner() {
     <section className="relative bg-[#FFB8E0]/40 border-y border-[#FFB8E0]/60 overflow-hidden">
       {/* Sticker */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.85 }}
-        whileInView={{ opacity: 1, scale: 1, rotate: -12 }}
+        initial={{ scale: 0.85, rotate: -6 }}
+        whileInView={{ scale: 1, rotate: -12 }}
         viewport={{ once: true }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute left-[2%] sm:left-[10%] lg:left-[14%] top-1/2 -translate-y-1/2 w-24 h-24 sm:w-28 sm:h-28 pointer-events-none"
+        className="hidden sm:block absolute sm:left-[10%] lg:left-[14%] top-1/2 -translate-y-1/2 w-24 h-24 sm:w-28 sm:h-28 pointer-events-none"
       >
         <Image src="/duyuru.png" alt="" fill className="object-contain" sizes="112px" />
       </motion.div>
@@ -72,19 +72,13 @@ export default function BookingBanner() {
           <div className="hidden sm:block w-px h-8 bg-[#EC7FA9]/30" />
 
           {/* Open badge */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="flex items-center gap-2"
-          >
+          <div className="flex items-center gap-2">
             <CalendarDots size={16} weight="fill" className="text-[#BE5985]" />
             <span className="text-sm font-medium text-[#BE5985]">
               {t.booking.open}
             </span>
             <span className="w-2 h-2 rounded-full bg-[#EC7FA9] animate-pulse" aria-hidden="true" />
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

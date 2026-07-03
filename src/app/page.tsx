@@ -1,6 +1,6 @@
-'use client';
+﻿'use client';
 
-import { motion, useScroll } from 'framer-motion';
+import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, InstagramLogo, WhatsappLogo } from '@phosphor-icons/react';
@@ -8,24 +8,24 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import BookingBanner from '@/components/BookingBanner';
 import ContactForm from '@/components/ContactForm';
 import HeadScrollSection from '@/components/HeadScrollSection';
-import { CircularGallery, GalleryItem } from '@/components/ui/circular-gallery';
+import { FeaturedShowcase, ShowcaseItem } from '@/components/ui/featured-showcase';
 import { GlassButton } from '@/components/ui/apple-tahoe-liquid-glass-button';
 import { MeshGradient } from '@paper-design/shaders-react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
-const GALLERY_ITEMS: GalleryItem[] = [
-  { photo: { url: '/tattoo/IMG_5149.JPG.jpeg', text: 'Tattoo by Deniz Enmutlu' } },
-  { photo: { url: '/tattoo/IMG_5308.JPG.jpeg', text: 'Tattoo by Deniz Enmutlu' } },
-  { photo: { url: '/tattoo/IMG_5227.JPG.jpeg', text: 'Tattoo by Deniz Enmutlu' } },
-  { photo: { url: '/tattoo/IMG_5007.JPG.jpeg', text: 'Tattoo by Deniz Enmutlu' } },
-  { photo: { url: '/tattoo/IMG_4733.JPG.jpeg', text: 'Tattoo by Deniz Enmutlu' } },
-  { photo: { url: '/tattoo/IMG_1185.JPG.jpeg', text: 'Tattoo by Deniz Enmutlu' } },
-  { photo: { url: '/tattoo/IMG_4677.JPG.jpeg', text: 'Tattoo by Deniz Enmutlu' } },
-  { photo: { url: '/tattoo/IMG_4614.JPG.jpeg', text: 'Tattoo by Deniz Enmutlu' } },
+const SHOWCASE_ITEMS: ShowcaseItem[] = [
+  { src: '/tattoo/IMG_5149.JPG.jpeg', alt: 'Tattoo by Deniz Enmutlu' },
+  { src: '/tattoo/IMG_5308.JPG.jpeg', alt: 'Tattoo by Deniz Enmutlu' },
+  { src: '/tattoo/IMG_5227.JPG.jpeg', alt: 'Tattoo by Deniz Enmutlu' },
+  { src: '/tattoo/IMG_5007.JPG.jpeg', alt: 'Tattoo by Deniz Enmutlu' },
+  { src: '/tattoo/IMG_4733.JPG.jpeg', alt: 'Tattoo by Deniz Enmutlu' },
+  { src: '/tattoo/IMG_1185.JPG.jpeg', alt: 'Tattoo by Deniz Enmutlu' },
+  { src: '/tattoo/IMG_4677.JPG.jpeg', alt: 'Tattoo by Deniz Enmutlu' },
+  { src: '/tattoo/IMG_4614.JPG.jpeg', alt: 'Tattoo by Deniz Enmutlu' },
 ];
 
 const HERO_SHADER_COLORS = [
-  "#FFEDFA", // en açık pembe (bg)
+  "#FFEDFA", // en aÃ§Ä±k pembe (bg)
   "#FFB8E0", // soft pembe
   "#F4AECE", // orta pembe
   "#EC7FA9", // accent
@@ -38,12 +38,6 @@ export default function HomePage() {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [dims, setDims] = useState({ width: 1920, height: 1080 });
-  const portfolioRef = useRef<HTMLElement | null>(null);
-
-  const { scrollYProgress: galleryProgress } = useScroll({
-    target: portfolioRef as React.RefObject<HTMLElement>,
-    offset: ['start start', 'end end'],
-  });
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -59,25 +53,27 @@ export default function HomePage() {
   return (
     <>
       {/* HERO */}
-      <section className="relative min-h-[100dvh] flex flex-col pt-16 overflow-hidden">
+      <section className="relative min-h-[100dvh] flex flex-col pt-16 overflow-hidden bg-[#1e0e17]">
         {/* Background video */}
         <video
           autoPlay
           muted
           loop
           playsInline
-          className="absolute inset-0 w-full h-full object-cover -z-10"
+          poster="/hero1.png"
+          preload="metadata"
+          className="absolute inset-0 w-full h-full object-cover z-0"
           src="/denizvid.mp4"
         />
-        {/* Gradient overlay: sol tarafı karartır, sağda video açık kalır */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-transparent pointer-events-none" />
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-black/10 pointer-events-none z-10" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex items-center w-full">
+        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex items-center w-full">
           <div className="w-full py-12 lg:py-0">
             {/* Text */}
             <div>
               <motion.p
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
                 className="text-xs tracking-[0.22em] uppercase text-[#FFB8E0] font-medium mb-4"
@@ -86,7 +82,7 @@ export default function HomePage() {
               </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.1 }}
                 className="mb-6"
@@ -100,18 +96,18 @@ export default function HomePage() {
               </motion.div>
 
               <motion.p
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.25 }}
+                transition={{ duration: 0.6, delay: 0.15 }}
                 className="text-white/75 text-base leading-relaxed max-w-[38ch] mb-8"
               >
                 {t.hero.subtitle}
               </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.35 }}
+                transition={{ duration: 0.6, delay: 0.25 }}
                 className="flex flex-wrap items-center gap-3"
               >
                 <GlassButton
@@ -137,12 +133,7 @@ export default function HomePage() {
               </motion.div>
 
               {/* Social links */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.5 }}
-                className="flex items-center gap-4 mt-8"
-              >
+              <div className="flex items-center gap-4 mt-8">
                 <a
                   href="https://www.instagram.com/enmutludeniz.ink/"
                   target="_blank"
@@ -160,7 +151,7 @@ export default function HomePage() {
                 >
                   +90 553 365 9319
                 </a>
-              </motion.div>
+              </div>
             </div>
           </div>
         </div>
@@ -172,60 +163,52 @@ export default function HomePage() {
       {/* 360 HEAD SCROLL */}
       <HeadScrollSection />
 
-      {/* FEATURED WORK — Circular Gallery */}
-      <section ref={portfolioRef} className="relative" style={{ height: '225vh' }}>
-        <div className="sticky top-0 h-screen overflow-hidden relative flex flex-col">
-          {/* Shader background */}
-          <div className="absolute inset-0 -z-10">
-            {mounted && (
-              <>
-                <MeshGradient
-                  width={dims.width}
-                  height={dims.height}
-                  colors={HERO_SHADER_COLORS}
-                  distortion={0.6}
-                  swirl={0.5}
-                  speed={0.35}
-                  grainMixer={0}
-                  grainOverlay={0}
-                  style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', display: 'block' }}
-                />
-                <div className="absolute inset-0 bg-white/30 pointer-events-none" />
-              </>
-            )}
-          </div>
+      {/* FEATURED WORK â€” swipeable filmstrip, real tattoo photos front and center */}
+      <section className="relative py-16 sm:py-20 overflow-hidden">
+        {/* Shader background */}
+        <div className="absolute inset-0 -z-10 bg-[#FFEDFA]">
+          {mounted && (
+            <>
+              <MeshGradient
+                width={dims.width}
+                height={dims.height}
+                colors={HERO_SHADER_COLORS}
+                distortion={0.6}
+                swirl={0.5}
+                speed={0.35}
+                grainMixer={0}
+                grainOverlay={0}
+                style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', display: 'block' }}
+              />
+              <div className="absolute inset-0 bg-white/30 pointer-events-none" />
+            </>
+          )}
+        </div>
 
-          {/* Header */}
-          <div className="text-center px-4 pt-20 pb-2 z-10 shrink-0">
-            <h2 className="font-script text-[clamp(2rem,5vw,3.5rem)] text-[#BE5985] leading-tight pb-1">
-              {t.featured.title}
-            </h2>
-            <p className="text-[#6B5A64] text-sm mt-1">{t.featured.subtitle}</p>
-          </div>
+        {/* Header */}
+        <div className="text-center px-4 pb-8 z-10">
+          <h2 className="font-script text-[clamp(2rem,5vw,3.5rem)] text-[#BE5985] leading-tight pb-1">
+            {t.featured.title}
+          </h2>
+          <p className="text-[#6B5A64] text-sm mt-1">{t.featured.subtitle}</p>
+        </div>
 
-          {/* Gallery */}
-          <div className="flex-1 min-h-0 z-10">
-            <CircularGallery
-              items={GALLERY_ITEMS}
-              radius={320}
-              autoRotateSpeed={0.015}
-              scrollProgress={galleryProgress}
-              className="w-full h-full"
-            />
-          </div>
+        {/* Gallery */}
+        <div className="h-[56svh] md:h-[68vh] z-10 relative">
+          <FeaturedShowcase items={SHOWCASE_ITEMS} />
+        </div>
 
-          {/* View All button */}
-          <div className="text-center pb-6 z-10 shrink-0">
-            <GlassButton
-              size="sm"
-              glassColor="rgba(236, 127, 169, 0.20)"
-              style={{ '--btn-text-color': '#BE5985' } as React.CSSProperties}
-              onClick={() => router.push('/projeler')}
-            >
-              {t.featured.viewAll}
-              <ArrowRight size={15} weight="bold" />
-            </GlassButton>
-          </div>
+        {/* View All button */}
+        <div className="text-center pt-8 z-10 relative">
+          <GlassButton
+            size="sm"
+            glassColor="rgba(236, 127, 169, 0.20)"
+            style={{ '--btn-text-color': '#BE5985' } as React.CSSProperties}
+            onClick={() => router.push('/projeler')}
+          >
+            {t.featured.viewAll}
+            <ArrowRight size={15} weight="bold" />
+          </GlassButton>
         </div>
       </section>
 
@@ -323,3 +306,4 @@ export default function HomePage() {
     </>
   );
 }
+

@@ -2,12 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "picsum.photos",
-      },
-    ],
+    // HeadScrollSection requests mobile frames through the optimizer at q=65
+    qualities: [65, 75],
   },
 };
 

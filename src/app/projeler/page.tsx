@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence, PanInfo } from 'framer-motion';
@@ -68,25 +68,27 @@ export default function ProjelerPage() {
   const [current, setCurrent] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [cardW, setCardW] = useState(260);
+  const [cardGap, setCardGap] = useState(20);
   const thumbsRef = useRef<HTMLDivElement>(null);
+  const lastInteractionRef = useRef(0);
 
-  const cardGap = 20;
   const cardH = Math.round(cardW * (4 / 3));
 
   useEffect(() => {
     const update = () => {
-      if (window.innerWidth >= 1024) setCardW(380);
-      else if (window.innerWidth >= 640) setCardW(300);
-      else setCardW(240);
+      if (window.innerWidth >= 1024) { setCardW(380); setCardGap(20); }
+      else if (window.innerWidth >= 640) { setCardW(300); setCardGap(20); }
+      else { setCardW(260); setCardGap(14); }
     };
     update();
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
   }, []);
 
-  const prev = useCallback(() => setCurrent(c => (c - 1 + WORKS.length) % WORKS.length), []);
+  const markInteraction = useCallback(() => { lastInteractionRef.current = Date.now(); }, []);
+  const prev = useCallback(() => { markInteraction(); setCurrent(c => (c - 1 + WORKS.length) % WORKS.length); }, [markInteraction]);
   const next = useCallback(() => setCurrent(c => (c + 1) % WORKS.length), []);
-  const goTo = useCallback((i: number) => setCurrent(i), []);
+  const goTo = useCallback((i: number) => { markInteraction(); setCurrent(i); }, [markInteraction]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -96,12 +98,12 @@ export default function ProjelerPage() {
         else if (e.key === 'Escape') setLightboxIndex(null);
       } else {
         if (e.key === 'ArrowLeft') prev();
-        else if (e.key === 'ArrowRight') next();
+        else if (e.key === 'ArrowRight') { markInteraction(); next(); }
       }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [lightboxIndex, prev, next]);
+  }, [lightboxIndex, prev, next, markInteraction]);
 
   useEffect(() => {
     const container = thumbsRef.current;
@@ -112,14 +114,21 @@ export default function ProjelerPage() {
     container.scrollTo({ left: target, behavior: 'smooth' });
   }, [current]);
 
-  // Auto-play: her 3 saniyede bir sağa geç, lightbox açıkken dur
+  // Auto-play: her 3 saniyede bir saÄŸa geÃ§; lightbox aÃ§Ä±kken, sekme arka plandayken,
+  // reduced-motion tercihinde veya son 6sn iÃ§inde manuel etkileÅŸim olduysa durur.
   useEffect(() => {
     if (lightboxIndex !== null) return;
-    const id = setInterval(next, 3000);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      if (Date.now() - lastInteractionRef.current < 6000) return;
+      next();
+    }, 3000);
     return () => clearInterval(id);
   }, [lightboxIndex, next]);
 
   const handleCarouselDragEnd = (_: unknown, info: PanInfo) => {
+    markInteraction();
     const big = Math.abs(info.offset.x) > 60 || Math.abs(info.velocity.x) > 300;
     if (!big) return;
     if (info.offset.x < 0 || info.velocity.x < 0) next();
@@ -171,10 +180,10 @@ export default function ProjelerPage() {
       {/* GALLERY */}
       <section className="bg-[#FFEDFA]">
 
-        {/* ── Cinematic Carousel ── */}
+        {/* â”€â”€ Cinematic Carousel â”€â”€ */}
         <motion.div
           className="relative overflow-hidden cursor-grab active:cursor-grabbing select-none"
-          style={{ height: cardH + 48 }}
+          style={{ height: cardH + 48, touchAction: 'pan-y' }}
           drag="x"
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.04}
@@ -239,11 +248,11 @@ export default function ProjelerPage() {
           })}
         </motion.div>
 
-        {/* ── Controls bar ── */}
+        {/* â”€â”€ Controls bar â”€â”€ */}
         <div className="flex items-center justify-between px-6 sm:px-14 pt-5 pb-4">
           <button
             onClick={prev}
-            aria-label="Önceki"
+            aria-label="Ã–nceki"
             className="w-10 h-10 rounded-full border border-[#BE5985]/25 hover:border-[#BE5985]/60 text-[#BE5985]/50 hover:text-[#BE5985] flex items-center justify-center transition-all duration-200 hover:bg-[#FFB8E0]/30"
           >
             <ArrowLeft size={16} />
@@ -265,7 +274,7 @@ export default function ProjelerPage() {
           </div>
 
           <button
-            onClick={next}
+            onClick={() => { markInteraction(); next(); }}
             aria-label="Sonraki"
             className="w-10 h-10 rounded-full border border-[#BE5985]/25 hover:border-[#BE5985]/60 text-[#BE5985]/50 hover:text-[#BE5985] flex items-center justify-center transition-all duration-200 hover:bg-[#FFB8E0]/30"
           >
@@ -273,7 +282,7 @@ export default function ProjelerPage() {
           </button>
         </div>
 
-        {/* ── Thumbnail strip ── */}
+        {/* â”€â”€ Thumbnail strip â”€â”€ */}
         <div
           ref={thumbsRef}
           className="flex gap-1.5 overflow-x-auto px-4 pb-8 pt-1 [&::-webkit-scrollbar]:hidden"
@@ -290,13 +299,13 @@ export default function ProjelerPage() {
               transition={{ duration: 0.18 }}
               className="relative flex-shrink-0 rounded-lg overflow-hidden"
               style={{
-                width: 46,
-                height: 61,
+                width: 52,
+                height: 69,
                 outline: i === current ? '2px solid #EC7FA9' : '2px solid transparent',
                 outlineOffset: 2,
               }}
             >
-              <Image src={work.src} alt="" fill className="object-cover" sizes="46px" />
+              <Image src={work.src} alt="" fill className="object-cover" sizes="52px" />
             </motion.button>
           ))}
         </div>
@@ -317,7 +326,7 @@ export default function ProjelerPage() {
       <AnimatePresence>
         {lightboxIndex !== null && (
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={{ opacity: 1 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
@@ -328,7 +337,7 @@ export default function ProjelerPage() {
             <button
               onClick={(e) => { e.stopPropagation(); setLightboxIndex(i => i !== null ? (i - 1 + WORKS.length) % WORKS.length : null); }}
               className="absolute left-3 sm:left-7 z-10 w-10 h-10 rounded-full border border-white/15 hover:border-white/45 text-white/45 hover:text-white flex items-center justify-center transition-all"
-              aria-label="Önceki"
+              aria-label="Ã–nceki"
             >
               <ArrowLeft size={16} />
             </button>
@@ -388,3 +397,4 @@ export default function ProjelerPage() {
     </>
   );
 }
+

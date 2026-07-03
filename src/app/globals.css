@@ -40,13 +40,16 @@ body {
   font-family: var(--font-body), 'DM Sans', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
-/* Script font utility */
+/* Script font utility â€” slight bottom padding so italic descenders
+   (g, y, emoji) never get clipped by tight line-height parents */
 .font-script {
   font-family: var(--font-script), 'Cormorant Garamond', serif;
   font-style: italic;
+  line-height: 1.15;
+  padding-bottom: 0.08em;
 }
 
 .font-display {
@@ -59,17 +62,6 @@ body {
   background: #fff;
   padding: 12px 12px 36px;
   box-shadow: 0 4px 24px rgba(190, 89, 133, 0.12), 0 1px 4px rgba(0,0,0,0.08);
-}
-
-/* Grain overlay */
-.grain-overlay::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-  opacity: 0.35;
 }
 
 /* Subtle paper texture background */
