@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PaperPlaneTilt, CheckCircle, CaretDown } from '@phosphor-icons/react';
+import { PaperPlaneTilt, CheckCircle } from '@phosphor-icons/react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import DateWheelPicker, { WheelDate } from './DateWheelPicker';
 import { GlassButton } from '@/components/ui/apple-tahoe-liquid-glass-button';
@@ -11,9 +11,9 @@ type AppointmentType = 'tattoo' | 'consultation';
 
 interface FormState {
   name: string;
-  contact: string;
+  email: string;
+  phone: string;
   idea: string;
-  country: string;
 }
 
 const TR_MONTHS = [
@@ -29,15 +29,7 @@ function todayDate(): WheelDate {
 export default function ContactForm() {
   const { t, locale } = useLanguage();
 
-  const COUNTRIES = [
-    { value: 'TR', label: t.contact.countries.TR },
-    { value: 'NL', label: t.contact.countries.NL },
-    { value: 'DE', label: t.contact.countries.DE },
-    { value: 'BE', label: t.contact.countries.BE },
-    { value: 'GB', label: t.contact.countries.GB },
-    { value: 'OTHER', label: t.contact.countries.OTHER },
-  ];
-  const [form, setForm] = useState<FormState>({ name: '', contact: '', idea: '', country: '' });
+  const [form, setForm] = useState<FormState>({ name: '', email: '', phone: '', idea: '' });
   const [appointmentType, setAppointmentType] = useState<AppointmentType>('tattoo');
   const [date, setDate] = useState<WheelDate>(todayDate());
   const [showPicker, setShowPicker] = useState(false);
@@ -56,19 +48,18 @@ export default function ContactForm() {
     const errs = validate();
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
 
-    const countryLabel = COUNTRIES.find((c) => c.value === form.country)?.label ?? '';
-    const countryName = countryLabel.replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu, '').trim();
     const dateStr = `${date.day} ${TR_MONTHS[date.month - 1]} ${date.year}`;
 
     const appointmentLabel = appointmentType === 'tattoo' ? t.contact.appointmentTattoo : t.contact.appointmentConsultation;
+    const phoneFull = form.phone.trim();
 
     const message = [
       'Merhaba Deniz!',
       '',
       `Randevu Türü: ${appointmentLabel}`,
       `Ad: ${form.name}`,
-      form.contact ? `İletişim: ${form.contact}` : '',
-      countryName ? `Ülke: ${countryName}` : '',
+      form.email ? `E-posta: ${form.email}` : '',
+      phoneFull ? `Telefon: ${phoneFull}` : '',
       `Tercih ettiğim tarih: ${dateStr}`,
       '',
       'Dövme fikrim:',
@@ -134,29 +125,21 @@ export default function ContactForm() {
 
             <div>
               <input
-                type="text"
-                value={form.contact}
-                onChange={(e) => setForm((f) => ({ ...f, contact: e.target.value }))}
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                 placeholder={t.contact.emailPlaceholder}
                 className={`${inputBase} border-[#FFB8E0]`}
               />
             </div>
 
-            <div className="relative">
-              <select
-                value={form.country}
-                onChange={(e) => setForm((f) => ({ ...f, country: e.target.value }))}
-                className={`${inputBase} border-[#FFB8E0] appearance-none cursor-pointer pr-10`}
-              >
-                <option value="" disabled>{t.contact.countryPlaceholder}</option>
-                {COUNTRIES.map((c) => (
-                  <option key={c.value} value={c.value}>{c.label}</option>
-                ))}
-              </select>
-              <CaretDown
-                size={14}
-                weight="bold"
-                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#6B5A64]/60"
+            <div>
+              <input
+                type="tel"
+                value={form.phone}
+                onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                placeholder={t.contact.phonePlaceholder}
+                className={`${inputBase} border-[#FFB8E0]`}
               />
             </div>
 
